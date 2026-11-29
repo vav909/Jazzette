@@ -31,7 +31,7 @@ const GAMES = [null,
   { nom: 'Armure',   fin: "Tu portes l'armure comme un chevalier !" },
   { nom: 'Tonalité', fin: "Tu lis les ♯ et les ♭ d'un coup d'œil !" },
   { nom: 'Cousines', fin: 'Les cousines se sont retrouvées !' },
-  { nom: 'Paires',   fin: 'Toutes les paires se sont trouvées !' },
+  { nom: 'Duo',      fin: 'Tous les duos se sont trouvés !' },
 ];
 const ORDER = [3, 1, 2, 4];   // ordre des jeux dans un cycle : Cousines, Armure, Tonalité, Paires (on commence par les relatives)
 const PAIRS_GOAL = 12;     // paires justes à réussir au solo du jeu Paires
@@ -86,18 +86,23 @@ const ICON = {
 };
 const sym = t => t.replace(/☀/g, ICON.sun).replace(/☾/g, ICON.moon);
 
+
+/* ================= Illustrations (petits persos, SVG) ================= */
+const PERSO = `<svg class="perso" viewBox="0 0 170 170" aria-hidden="true"><g fill="none" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"><path d="M30 22Q32 36 46 38Q32 40 30 54Q28 40 14 38Q28 36 30 22Z"/><path d="M146 40Q147 48 155 49Q147 50 146 58Q145 50 137 49Q145 48 146 40Z"/></g><path d="M62 30C98 20 138 36 140 78C142 118 122 136 102 138L44 138C20 130 10 100 16 66C22 44 40 36 62 30Z" fill="#2B2B33"/><ellipse cx="52" cy="150" rx="16" ry="9" fill="#2B2B33"/><ellipse cx="104" cy="150" rx="16" ry="9" fill="#2B2B33"/><circle cx="56" cy="76" r="13" fill="#fff"/><circle cx="96" cy="76" r="13" fill="#fff"/><circle cx="59" cy="78" r="6" fill="#2B2B33"/><circle cx="99" cy="78" r="6" fill="#2B2B33"/><circle cx="61" cy="75" r="2" fill="#fff"/><circle cx="101" cy="75" r="2" fill="#fff"/><path d="M60 104Q76 118 94 104" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M40 56Q52 48 64 54M88 54Q100 48 112 56" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+const BRAVO = `<svg class="perso big" viewBox="0 0 260 250" aria-hidden="true"><g fill="none" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"><path d="M36 40Q38 56 54 58Q38 60 36 76Q34 60 18 58Q34 56 36 40Z"/><path d="M228 70Q229 80 239 81Q229 82 228 92Q227 82 217 81Q227 80 228 70Z"/></g><rect x="196" y="18" width="14" height="14" rx="4" fill="#2B2B33" transform="rotate(20 203 25)"/><circle cx="52" cy="140" r="7" fill="#2B2B33"/><circle cx="214" cy="150" r="6" fill="#1F4FE0"/><circle cx="26" cy="104" r="5" fill="#1F4FE0"/><path d="M104 54L96 74L122 54Z" fill="#FAFAF7" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"/><rect x="68" y="14" width="124" height="44" rx="12" fill="#FAFAF7" stroke="#2B2B33" stroke-width="2"/><text x="130" y="46" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="26" letter-spacing="-1" fill="#2B2B33">BRAVO</text><g stroke="#2B2B33" stroke-width="16" stroke-linecap="round" fill="none"><path d="M70 150C48 140 44 112 56 96"/><path d="M190 150C212 140 216 112 204 96"/></g><circle cx="56" cy="92" r="12" fill="#2B2B33"/><circle cx="204" cy="92" r="12" fill="#2B2B33"/><g stroke="#2B2B33" stroke-width="14" stroke-linecap="round"><path d="M110 200V224"/><path d="M150 200V224"/></g><ellipse cx="108" cy="232" rx="18" ry="9" fill="#2B2B33"/><ellipse cx="152" cy="232" rx="18" ry="9" fill="#2B2B33"/><circle cx="130" cy="144" r="68" fill="#2B2B33"/><circle cx="106" cy="126" r="14" fill="#fff"/><circle cx="154" cy="126" r="14" fill="#fff"/><circle cx="109" cy="129" r="7" fill="#2B2B33"/><circle cx="157" cy="129" r="7" fill="#2B2B33"/><circle cx="112" cy="126" r="2.4" fill="#fff"/><circle cx="160" cy="126" r="2.4" fill="#fff"/><path d="M92 158Q130 196 168 158" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
+
 /* ================= Portée en SVG ================= */
 const sharp = (x, y) => `<g class="gl"><path d="M${x - 2.6} ${y - 11}V${y + 13}M${x + 2.6} ${y - 13}V${y + 11}" stroke-width="1.3"/><path d="M${x - 5.8} ${y - 1.2}L${x + 5.8} ${y - 5}M${x - 5.8} ${y + 5.6}L${x + 5.8} ${y + 1.8}" stroke-width="2.6" stroke-linecap="butt"/></g>`;
 const flat = (x, y) => `<g class="gl"><path d="M${x - 3} ${y - 17}V${y + 5}" stroke-width="1.5"/><path d="M${x - 3} ${y + 5}C${x + 2} ${y + 2.5} ${x + 7} ${y - 1.5} ${x + 4.2} ${y - 5}C${x + 2} ${y - 7.5} ${x - 3} ${y - 5} ${x - 3} ${y - 1}" stroke-width="1.7"/></g>`;
-const CLEF = 'M9 56C8 61 17 62 18 54L14 14C12 -2 21 -4 20 -12C19 -4 26 4 22 12C17 20 5 22 5 32C5 42 17 44 22 38C27 31 20 24 14 27C10 29 11 35 16 34';
+const CLEF = 'M8 52C8 56 14 56 14 51L14 8C14 3 19 3 19 8C19 15 8 20 8 29C8 37 15 40 20 37C24 34 22 27 17 27C12 27 11 33 15 35';   // clé de sol toute en arrondi
 function staffSVG(a, compact = false) {
   const top = 38, gap = 10, bottom = top + 4 * gap, yOf = s => bottom - s * gap / 2;
   const n = Math.abs(a), steps = a > 0 ? STEP_SH : STEP_FL, names = a > 0 ? SH : FL, dx = 26;
-  const W = compact ? Math.max(130, 72 + (n - 1) * dx + 24) : 240;   // compact : cartes du jeu Paires (plus étroites)
+  const W = compact ? Math.max(130, 72 + (n - 1) * dx + 24) : 240;   // compact : cartes du jeu Duo (plus étroites)
   let s = `<svg class="staff" viewBox="0 20 ${W} 88" aria-hidden="true">`;
   for (let i = 0; i < 5; i++) s += `<line class="ln" x1="4" x2="${W - 4}" y1="${top + i * gap}" y2="${top + i * gap}"/>`;
-  s += compact ? `<g class="clef" transform="translate(15 ${top + 5}) scale(.8)"><path d="${CLEF}"/></g>`   // clé réduite de 20 % dans les Paires
-    : `<g class="clef" transform="translate(12 ${top})"><path d="${CLEF}"/></g>`;
+  s += compact ? `<g class="clef" transform="translate(14 ${top + 4}) scale(.8)"><path d="${CLEF}"/></g>`   // clé réduite de 20 % dans Duo
+    : `<g class="clef" transform="translate(14 ${top - 2})"><path d="${CLEF}"/></g>`;
   for (let i = 0; i < n; i++) {
     const x = 72 + i * dx, y = yOf(steps[i]);
     s += (a > 0 ? sharp(x, y) : flat(x, y)) + `<text class="an" x="${x}" y="100">${names[i]}</text>`;   // nom sous le symbole
@@ -346,11 +351,10 @@ async function runQ(q, phase, i, K) {
 
 function micro() {
   return new Promise(res => {
-    openSheet(`<div class="micro">
-      <div class="card arm">${staffSVG(0)}</div>
-      <div class="grid2"><div class="card ton M"><span class="nm">DoM</span>${ICON.sun}</div><div class="card ton m"><span class="nm">Lam</span>${ICON.moon}</div></div>
-      <p class="big">${sym('DoM ☀ et Lam ☾ ont la même armure. On dit qu’elles sont relatives.')}</p></div>
-      <button class="primary" id="mOk">OK</button>`);
+    openSheet(`<div class="micro">${PERSO}<h2>Les relatives</h2>
+      <p class="big">${sym('DoM ☀ et Lam ☾ ont la même armure. On dit qu’elles sont relatives.')}</p>
+      <div class="grid1"><div class="card ton M"><span class="nm">DoM</span>${ICON.sun}</div><div class="card ton m"><span class="nm">Lam</span>${ICON.moon}</div></div></div>
+      <button class="primary" id="mOk">OK</button>`, true);
     $('#mOk').onclick = () => { closeSheet(); res(); };
   });
 }
@@ -365,11 +369,11 @@ function playNote(f, t, d) {
 }
 function listen() {
   return new Promise(res => {
-    openSheet(`<div class="micro">
+    openSheet(`<div class="micro">${PERSO}<h2>Écoute</h2>
+      <p class="big">${sym('Touche ☀, puis ☾. Mêmes notes : on se pose juste ailleurs.')}</p>
       <div class="kb">${KEYS.map(([n], i) => `<div class="k" data-i="${i}">${n}</div>`).join('')}</div>
-      <div class="grid2"><button class="card ton M" id="hM"><span class="nm">DoM</span>${ICON.sun}</button><button class="card ton m" id="hm"><span class="nm">Lam</span>${ICON.moon}</button></div>
-      <p class="big">${sym('Touche ☀, puis ☾. Mêmes notes : on se pose juste ailleurs.')}</p></div>
-      <button class="primary" id="mOk" disabled>OK</button>`);
+      <div class="grid1"><button class="card ton M" id="hM"><span class="nm">DoM</span>${ICON.sun}</button><button class="card ton m" id="hm"><span class="nm">Lam</span>${ICON.moon}</button></div></div>
+      <button class="primary" id="mOk" disabled>OK</button>`, true);
     const heard = new Set(); let busy = false;
     const play = async mode => {
       if (busy) return; busy = true;
@@ -434,15 +438,19 @@ async function playPalier(n) {
   /* 4. Fin : la phrase du jeu, puis le palier suivant démarre directement */
   S.done = Math.max(S.done, n); save();
   drawStrip(K, before); $('#stage').classList.add('fin'); $('#links').innerHTML = '';
-  setMsg(GAMES[g].fin, 'win'); chime();
-  await sleep(3000);
+  chime(); setMsg('');
+  await new Promise(res => {   // félicitations : plein écran, petit perso
+    openSheet(`<div class="micro">${BRAVO}<h2>Palier réussi</h2><p class="big">${GAMES[g].fin}</p></div><button class="primary" id="mOk">Continuer</button>`, true);
+    $('#mOk').onclick = () => { closeSheet(); res(); };
+  });
+  if (my !== token) return;
   return n >= 20 ? showEnd() : playPalier(n + 1);
 }
 
 /* ================= Écrans ================= */
 function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
-function openSheet(html) { const s = $('#sheet'); s.innerHTML = `<div class="panel">${html}</div>`; s.hidden = false; }
-function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
+function openSheet(html, full = false) { const s = $('#sheet'); s.className = 'sheet' + (full ? ' full' : ''); s.innerHTML = `<div class="panel">${html}</div>`; s.hidden = false; }
+function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; $('#sheet').className = 'sheet'; }
 
 function renderHome() {
   token++; closeSheet(); run = null;

@@ -7,14 +7,15 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
 ## Décisions déjà prises (ne pas redemander)
 - Web app mobile-first (390 px), sans backend, progression en `localStorage`. Stack simple, sans dépendance.
 - Apprentissage « tables de multiplication » : courtes séries, répétition. Pas d'écoute d'accords : on joue à l'œil (seule exception : l'écoute du palier 0).
-- Design : police Poppins partout (noms de tonalités en 700, interligne -1px), filets fins 1px, carte choisie/illuminée = filet noir 2,5px (plus de halo doré), ☀ ☾ centrés sous le nom, pas de trait vert entre les cartes. Fond `#FAFAF7`, texte `#2B2B33`, majeur ☀ `#FFE9A8`, mineur ☾ `#C9D8F5`, bonne réponse `#CDEBD3`, erreur `#F7D0D0`.
-  Cartes arrondies à ombre légère, carte « illuminée » = halo doux. Aucune illustration enfantine ni mascotte dans les jeux.
+- Design (direction graphique d'Eva, nov. 2026) : noir et blanc rétro (esprit jazz), Poppins partout, on joue sur les graisses (400 à 800 ; noms de tonalités en 800, interligne -1px). Fond `#FAFAF7`, texte `#2B2B33`.
+  Cartes blanches, sans filet, ombre portée légère ; filet noir 2,5px uniquement quand on clique/sélectionne. ☀ `#AC8F00` et ☾ `#9090C3` en SVG à plat, centrés en hauteur, tout à droite de la carte. Toutes les cartes d'un même jeu ont le même format (Duo : 8 cartes de 76px).
+  Clé de sol toute en arrondi. Leçons et félicitations en plein écran, centrées en hauteur, avec un petit perso noir en SVG. Bleu `#1F4FE0` en 2e couleur pour les illustrations (félicitations, perte, entre les séries). Bonne réponse `#CDEBD3`, erreur `#F7D0D0`.
 - Pictos (☀ ☾, boutons) toujours en SVG, jamais en symbole texte (emoji sur Android).
 - Notation des tonalités partout (cartes, messages, bilan) : `M` = majeur, `m` = mineur, collé au nom : FaM, Fam, Si♭M, Sol♯m. Pas de « majeur » / « mineur » écrits.
 - Textes : français, tutoiement, phrases courtes, peu de texte. Jamais « c'est parti », « manche » ni « objectif » à l'écran.
-- Chapitre 5 : 5 cycles, 20 paliers, 4 jeux, dans cet ordre à chaque cycle : Les cousines, Trouve l'armure, Trouve la tonalité, Paires (on commence par les relatives : fa♯ do♯ à la clé = RéM et Sim).
+- Chapitre 5 : 5 cycles, 20 paliers, 4 jeux, dans cet ordre à chaque cycle : Les cousines, Trouve l'armure, Trouve la tonalité, Duo (on commence par les relatives : fa♯ do♯ à la clé = RéM et Sim).
   Palier 0 (une fois, avant le palier 1) : on écoute la même gamme posée sur Do ☀ puis sur La ☾, puis le mot « relatives ». ☀ et ☾ sont mêlés dès le palier 1.
-  Paires : 4 cartes à gauche, 4 à droite (toujours une tonalité face à une armure ou à des ♯ ♭ écrits, la tonalité à gauche ou à droite ; majeur et mineur brassés ; pas d’armure face à ♯ ♭ écrits) ; paire juste = les 2 cartes sont remplacées ; solo = 12 paires justes.
+  Duo (ex-Paires) : 4 cartes à gauche, 4 à droite (toujours une tonalité face à une armure ou à des ♯ ♭ écrits, la tonalité à gauche ou à droite ; majeur et mineur brassés ; pas d’armure face à ♯ ♭ écrits) ; paire juste = les 2 cartes sont remplacées ; solo = 12 paires justes.
   Tonalité : dès le cycle 2, la question est parfois donnée en ♯ ♭ écrits (au lieu de la portée).
   Déroulé : échauffement (dès le cycle 2), tuto (4 tours, sans erreur possible), solo (4 tours, 2 erreurs = palier rejoué).
 - Mémoire par famille d'armure (Do ☀ et La ☾ ensemble) : fragile après erreur, solide après 3 réussites du premier coup dont une un autre jour.
