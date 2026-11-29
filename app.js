@@ -91,6 +91,8 @@ const sym = t => t.replace(/☀/g, ICON.sun).replace(/☾/g, ICON.moon);
 const PERSO = `<svg class="perso" viewBox="0 0 170 170" aria-hidden="true"><g fill="none" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"><path d="M30 22Q32 36 46 38Q32 40 30 54Q28 40 14 38Q28 36 30 22Z"/><path d="M146 40Q147 48 155 49Q147 50 146 58Q145 50 137 49Q145 48 146 40Z"/></g><path d="M62 30C98 20 138 36 140 78C142 118 122 136 102 138L44 138C20 130 10 100 16 66C22 44 40 36 62 30Z" fill="#2B2B33"/><ellipse cx="52" cy="150" rx="16" ry="9" fill="#2B2B33"/><ellipse cx="104" cy="150" rx="16" ry="9" fill="#2B2B33"/><circle cx="56" cy="76" r="13" fill="#fff"/><circle cx="96" cy="76" r="13" fill="#fff"/><circle cx="59" cy="78" r="6" fill="#2B2B33"/><circle cx="99" cy="78" r="6" fill="#2B2B33"/><circle cx="61" cy="75" r="2" fill="#fff"/><circle cx="101" cy="75" r="2" fill="#fff"/><path d="M60 104Q76 118 94 104" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M40 56Q52 48 64 54M88 54Q100 48 112 56" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 const BRAVO = `<svg class="perso big" viewBox="0 0 260 250" aria-hidden="true"><g fill="none" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"><path d="M36 40Q38 56 54 58Q38 60 36 76Q34 60 18 58Q34 56 36 40Z"/><path d="M228 70Q229 80 239 81Q229 82 228 92Q227 82 217 81Q227 80 228 70Z"/></g><rect x="196" y="18" width="14" height="14" rx="4" fill="#2B2B33" transform="rotate(20 203 25)"/><circle cx="52" cy="140" r="7" fill="#2B2B33"/><circle cx="214" cy="150" r="6" fill="#1F4FE0"/><circle cx="26" cy="104" r="5" fill="#1F4FE0"/><path d="M104 54L96 74L122 54Z" fill="#FAFAF7" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"/><rect x="68" y="14" width="124" height="44" rx="12" fill="#FAFAF7" stroke="#2B2B33" stroke-width="2"/><text x="130" y="46" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="26" letter-spacing="-1" fill="#2B2B33">BRAVO</text><g stroke="#2B2B33" stroke-width="16" stroke-linecap="round" fill="none"><path d="M70 150C48 140 44 112 56 96"/><path d="M190 150C212 140 216 112 204 96"/></g><circle cx="56" cy="92" r="12" fill="#2B2B33"/><circle cx="204" cy="92" r="12" fill="#2B2B33"/><g stroke="#2B2B33" stroke-width="14" stroke-linecap="round"><path d="M110 200V224"/><path d="M150 200V224"/></g><ellipse cx="108" cy="232" rx="18" ry="9" fill="#2B2B33"/><ellipse cx="152" cy="232" rx="18" ry="9" fill="#2B2B33"/><circle cx="130" cy="144" r="68" fill="#2B2B33"/><circle cx="106" cy="126" r="14" fill="#fff"/><circle cx="154" cy="126" r="14" fill="#fff"/><circle cx="109" cy="129" r="7" fill="#2B2B33"/><circle cx="157" cy="129" r="7" fill="#2B2B33"/><circle cx="112" cy="126" r="2.4" fill="#fff"/><circle cx="160" cy="126" r="2.4" fill="#fff"/><path d="M92 158Q130 196 168 158" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
 
+const CHEER = `<svg class="perso big" viewBox="0 0 260 250" aria-hidden="true"><g fill="none" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"><path d="M40 44Q42 58 56 60Q42 62 40 76Q38 62 24 60Q38 58 40 44Z"/><path d="M226 30Q227 40 237 41Q227 42 226 52Q225 42 215 41Q225 40 226 30Z"/></g><circle cx="30" cy="120" r="6" fill="#2B2B33"/><circle cx="232" cy="130" r="5" fill="#1F4FE0"/><g stroke="#1F4FE0" stroke-width="16" stroke-linecap="round" fill="none"><path d="M72 160C46 156 38 124 50 100"/><path d="M188 160C214 156 222 124 210 100"/></g><circle cx="50" cy="94" r="14" fill="#1F4FE0"/><circle cx="210" cy="94" r="14" fill="#1F4FE0"/><g stroke="#1F4FE0" stroke-width="14" stroke-linecap="round"><path d="M110 206V226"/><path d="M150 206V226"/></g><ellipse cx="108" cy="234" rx="18" ry="9" fill="#2B2B33"/><ellipse cx="152" cy="234" rx="18" ry="9" fill="#2B2B33"/><circle cx="130" cy="150" r="68" fill="#1F4FE0"/><circle cx="106" cy="134" r="14" fill="#fff"/><circle cx="154" cy="134" r="14" fill="#fff"/><circle cx="109" cy="136" r="7" fill="#2B2B33"/><circle cx="157" cy="136" r="7" fill="#2B2B33"/><circle cx="112" cy="133" r="2.4" fill="#fff"/><circle cx="160" cy="133" r="2.4" fill="#fff"/><path d="M88 112L120 120M172 112L140 120" stroke="#2B2B33" stroke-width="5" stroke-linecap="round"/><path d="M104 170Q130 186 156 170" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
+
 /* ================= Portée en SVG ================= */
 const sharp = (x, y) => `<g class="gl"><path d="M${x - 2.6} ${y - 11}V${y + 13}M${x + 2.6} ${y - 13}V${y + 11}" stroke-width="1.3"/><path d="M${x - 5.8} ${y - 1.2}L${x + 5.8} ${y - 5}M${x - 5.8} ${y + 5.6}L${x + 5.8} ${y + 1.8}" stroke-width="2.6" stroke-linecap="butt"/></g>`;
 const flat = (x, y) => `<g class="gl"><path d="M${x - 3} ${y - 17}V${y + 5}" stroke-width="1.5"/><path d="M${x - 3} ${y + 5}C${x + 2} ${y + 2.5} ${x + 7} ${y - 1.5} ${x + 4.2} ${y - 5}C${x + 2} ${y - 7.5} ${x - 3} ${y - 5} ${x - 3} ${y - 1}" stroke-width="1.7"/></g>`;
@@ -277,9 +279,9 @@ function pairEl(p, side) {
   const e = k === 'ton' ? tonEl(p.fam, p.mode) : k === 'arm' ? h(`<button class="card arm">${staffSVG(BY[p.fam].a, true)}</button>`) : txtEl(BY[p.fam].a);
   e._p = p; e._side = side; e._k = k; return e;
 }
-async function pairs(phase, fams, K) {
+async function pairs(phase, fams, K, goalN) {
   const st = $('#stage'); st.innerHTML = ''; st.className = ''; $('#links').innerHTML = ''; setMsg('');
-  const tuto = phase === 'tuto', goal = tuto ? fams.length : PAIRS_GOAL;
+  const tuto = phase === 'tuto', goal = tuto ? fams.length : (goalN || PAIRS_GOAL);
   const ps = fams.map(mkPair);
   const colL = h('<div class="pcol"></div>'), colR = h('<div class="pcol"></div>'), grid = h('<div class="pgrid"></div>');
   shuffle(ps).forEach(p => colL.append(pairEl(p, 'L')));
@@ -322,7 +324,7 @@ async function pairs(phase, fams, K) {
       missed.add(a._p.fam); missed.add(b._p.fam); a.classList.add('bad'); b.classList.add('bad');
       recordErr(t._p.fam); if (t._k === 'ton') setMsg(fixMsg(t._p.fam, t._p.mode), 'err');
       await sleep(1700); setMsg(''); a.classList.remove('bad'); b.classList.remove('bad'); locked = false;
-      if (miss > PAIRS_MAX_MISS) resolve({ lost: true });
+      if (miss > PAIRS_MAX_MISS) resolve({ lost: true, missed: [...missed] });
     });
   });
 }
@@ -427,13 +429,36 @@ async function playPalier(n) {
   /* 3. Solo : 4 tours, 2 erreurs = palier rejoué */
   run.phase = 'solo'; run.errors = 0; drawDots();
   const soloFams = c === 1 ? shuffle(ADD[0]) : sample(K, 4, f => 1 + (fresh.includes(f) ? 3 : 0) + (card(f).fragile ? 3 : 0));
-  let lost = null;
-  if (g === 4) { run.dots.solo = Array(PAIRS_GOAL).fill(''); drawDots(); const r = await pairs('solo', soloFams, K); if (r.lost) lost = 'Trop d’hésitations. On la refait.'; }
+  let lost = false, retry = [];
+  if (g === 4) { run.dots.solo = Array(PAIRS_GOAL).fill(''); drawDots(); const r = await pairs('solo', soloFams, K); if (r.lost) { lost = true; retry = r.missed; } }
   else for (let i = 0; i < 4; i++) {
-    await runQ(buildQ(g, soloFams[i], K), 'solo', i, K);
-    if (run.errors >= 2) { lost = 'Deux erreurs. On la refait.'; break; }
+    const r = await runQ(buildQ(g, soloFams[i], K), 'solo', i, K);
+    if (!r.ok) retry.push(soloFams[i]);
+    if (run.errors >= 2) { lost = true; retry.push(...soloFams.slice(i + 1)); break; }
   }
-  if (lost) { setMsg(lost, 'err'); await sleep(2300); return playPalier(n); }
+  /* Perdu : écran d'encouragement, puis on refait seulement les questions qui ont eu des erreurs */
+  while (lost) {
+    await new Promise(res => {
+      openSheet(`<div class="micro">${CHEER}<h2>Tu peux le faire !</h2><p class="big">On refait les questions ratées.</p></div><button class="primary" id="mOk">Réessayer</button>`, true);
+      $('#mOk').onclick = () => { closeSheet(); res(); };
+    });
+    if (my !== token) return;
+    run.phase = 'solo'; run.errors = 0; lost = false;
+    const fams = [...new Set(retry)].slice(0, 4); retry = [];
+    if (g === 4) {
+      const all = [...fams, ...shuffle(K.filter(f => !fams.includes(f)))].slice(0, 4);
+      run.dots.solo = Array(fams.length).fill(''); drawDots();
+      const r = await pairs('solo', all, K, fams.length);
+      if (r.lost) { lost = true; retry = r.missed; }
+    } else {
+      run.dots.solo = Array(fams.length).fill(''); drawDots();
+      for (let i = 0; i < fams.length; i++) {
+        const r = await runQ(buildQ(g, fams[i], K), 'solo', i, K);
+        if (!r.ok) retry.push(fams[i]);
+      }
+      lost = retry.length > 0;
+    }
+  }
 
   /* 4. Fin : la phrase du jeu, puis le palier suivant démarre directement */
   S.done = Math.max(S.done, n); save();

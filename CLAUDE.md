@@ -17,7 +17,7 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
   Palier 0 (une fois, avant le palier 1) : on écoute la même gamme posée sur Do ☀ puis sur La ☾, puis le mot « relatives ». ☀ et ☾ sont mêlés dès le palier 1.
   Duo (ex-Paires) : 4 cartes à gauche, 4 à droite (toujours une tonalité face à une armure ou à des ♯ ♭ écrits, la tonalité à gauche ou à droite ; majeur et mineur brassés ; pas d’armure face à ♯ ♭ écrits) ; paire juste = les 2 cartes sont remplacées ; solo = 12 paires justes.
   Tonalité : dès le cycle 2, la question est parfois donnée en ♯ ♭ écrits (au lieu de la portée).
-  Déroulé : échauffement (dès le cycle 2), tuto (4 tours, sans erreur possible), solo (4 tours, 2 erreurs = palier rejoué).
+  Déroulé : échauffement (dès le cycle 2), tuto (4 tours, sans erreur possible), solo (4 tours, 2 erreurs = écran « Tu peux le faire ! » avec perso bleu, puis on refait seulement les questions ratées).
 - Mémoire par famille d'armure (Do ☀ et La ☾ ensemble) : fragile après erreur, solide après 3 réussites du premier coup dont une un autre jour.
 
 ## À faire ensuite
