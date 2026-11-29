@@ -157,6 +157,7 @@ const armEl = (a, btn = true, mode = null) => {
 };
 
 function link(a, b, shape = 'curve') {
+  return;   // trait vert supprimé (décision Eva)
   const g = $('#game').getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
   const X = v => (v - g.left).toFixed(1), Y = v => (v - g.top).toFixed(1);
   const ya = ra.top + ra.height / 2, yb = rb.top + rb.height / 2;

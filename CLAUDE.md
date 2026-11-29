@@ -7,7 +7,7 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
 ## Décisions déjà prises (ne pas redemander)
 - Web app mobile-first (390 px), sans backend, progression en `localStorage`. Stack simple, sans dépendance.
 - Apprentissage « tables de multiplication » : courtes séries, répétition. Pas d'écoute d'accords : on joue à l'œil (seule exception : l'écoute du palier 0).
-- Design : fond `#FAFAF7`, texte `#2B2B33`, majeur ☀ `#FFE9A8`, mineur ☾ `#C9D8F5`, bonne réponse `#CDEBD3`, erreur `#F7D0D0`.
+- Design : police Poppins partout (noms de tonalités en 700, interligne -1px), filets fins 1px, carte choisie/illuminée = filet noir 2,5px (plus de halo doré), ☀ ☾ centrés sous le nom, pas de trait vert entre les cartes. Fond `#FAFAF7`, texte `#2B2B33`, majeur ☀ `#FFE9A8`, mineur ☾ `#C9D8F5`, bonne réponse `#CDEBD3`, erreur `#F7D0D0`.
   Cartes arrondies à ombre légère, carte « illuminée » = halo doux. Aucune illustration enfantine ni mascotte dans les jeux.
 - Pictos (☀ ☾, boutons) toujours en SVG, jamais en symbole texte (emoji sur Android).
 - Notation des tonalités partout (cartes, messages, bilan) : `M` = majeur, `m` = mineur, collé au nom : FaM, Fam, Si♭M, Sol♯m. Pas de « majeur » / « mineur » écrits.
