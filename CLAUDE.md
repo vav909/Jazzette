@@ -6,13 +6,16 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
 
 ## Décisions déjà prises (ne pas redemander)
 - Web app mobile-first (390 px), sans backend, progression en `localStorage`. Stack simple, sans dépendance.
-- Apprentissage « tables de multiplication » : courtes séries, répétition. Pas d'écoute d'accords : on joue à l'œil.
+- Apprentissage « tables de multiplication » : courtes séries, répétition. Pas d'écoute d'accords : on joue à l'œil (seule exception : l'écoute du palier 0).
 - Design : fond `#FAFAF7`, texte `#2B2B33`, majeur ☀ `#FFE9A8`, mineur ☾ `#C9D8F5`, bonne réponse `#CDEBD3`, erreur `#F7D0D0`.
   Cartes arrondies à ombre légère, carte « illuminée » = halo doux. Aucune illustration enfantine ni mascotte dans les jeux.
 - Pictos (☀ ☾, boutons) toujours en SVG, jamais en symbole texte (emoji sur Android).
 - Notation des tonalités partout (cartes, messages, bilan) : `M` = majeur, `m` = mineur, collé au nom : FaM, Fam, Si♭M, Sol♯m. Pas de « majeur » / « mineur » écrits.
 - Textes : français, tutoiement, phrases courtes, peu de texte. Jamais « c'est parti », « manche » ni « objectif » à l'écran.
-- Chapitre 5 : 5 cycles, 20 paliers, 4 jeux (Trouve l'armure, Trouve la tonalité, Les cousines, Mémo).
+- Chapitre 5 : 5 cycles, 20 paliers, 4 jeux (Trouve l'armure, Trouve la tonalité, Les cousines, Paires).
+  Palier 0 (une fois, avant le palier 1) : on écoute la même gamme posée sur Do ☀ puis sur La ☾, puis le mot « relatives ». ☀ et ☾ sont mêlés dès le palier 1.
+  Paires : 4 cartes à gauche, 4 à droite (tonalité, armure ou ♯ ♭ écrits, majeur et mineur brassés) ; paire juste = les 2 cartes sont remplacées ; solo = 12 paires justes.
+  Tonalité : dès le cycle 2, la question est parfois donnée en ♯ ♭ écrits (au lieu de la portée).
   Déroulé : échauffement (dès le cycle 2), tuto (4 tours, sans erreur possible), solo (4 tours, 2 erreurs = palier rejoué).
 - Mémoire par famille d'armure (Do ☀ et La ☾ ensemble) : fragile après erreur, solide après 3 réussites du premier coup dont une un autre jour.
 
