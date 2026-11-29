@@ -1,7 +1,7 @@
 :root{
   --bg:#FAFAF7; --ink:#2B2B33; --maj:#FFE9A8; --min:#C9D8F5; --ok:#CDEBD3; --bad:#F7D0D0;
   --line:#E6E5DE; --mute:#8D8D96; --card:#fff;
-  --shadow:0 1px 2px rgba(43,43,51,.04),0 6px 16px rgba(43,43,51,.05);
+  --shadow:0 3px 3px rgba(20,20,20,.14),0 8px 14px rgba(20,20,20,.08);
   --halo:#2B2B33;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -13,7 +13,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .screen{display:none;min-height:100dvh;padding:0 24px;flex-direction:column}
 .screen.on{display:flex}
 .ic{width:24px;height:24px;flex:none;stroke-width:1.3}
-.ic.sun{color:#C99A00}.ic.moon{color:#4F6FB3}
+.ic.sun{color:#AC8F00}.ic.moon{color:#9090C3}
+.ic{stroke-width:1.8}
 .ico{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:50%;color:var(--mute)}
 .ico:active{background:rgba(43,43,51,.06)}
 
@@ -31,7 +32,7 @@ h1{margin:0;font-size:30px;font-weight:650}
 .path{display:flex;flex-direction:column;gap:18px;padding:10px 0 120px}
 .cyc-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:8px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tile{height:76px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;
+.tile{height:76px;border:0;border-radius:18px;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:1px;position:relative}
 .tile b{font-size:22px;font-weight:600}
 .tile small{font-size:11px;color:var(--mute)}
@@ -75,23 +76,20 @@ h1{margin:0;font-size:30px;font-weight:650}
 .hintbtn{align-self:center;display:flex;gap:6px;align-items:center;border:0;background:none;color:var(--mute);height:44px;font-size:15px}
 .hintbtn .ic{width:20px;height:20px}
 
-.card{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);width:100%;padding:0;position:relative;
+.card{border:0;border-radius:18px;background:var(--card);box-shadow:var(--shadow);width:100%;padding:0;position:relative;
   transition:transform .2s,box-shadow .35s,background-color .35s,opacity .4s}
 button.card:active{transform:scale(.985)}
-.card.ton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100px;font-size:32px}
-.card.ton .nm{font-weight:700;letter-spacing:-1px;line-height:1.1}   /* référence des textes gras */
-.card.ton .ic{width:22px;height:22px}
-.card.ton.M{background:var(--maj);border-color:#EBD58A}
-.card.ton.m{background:var(--min);border-color:#B9CBEA}
-.g1 .prompt.ton{height:116px;font-size:38px}
-.grid2 .card.ton{height:104px}
+.card.ton{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;height:84px;padding:0 18px;font-size:28px}
+.card.ton .nm{font-weight:800;letter-spacing:-1px;line-height:1.1}   /* référence des textes gras */
+.card.ton .ic{width:26px;height:26px}   /* ☀ ☾ : centrés en hauteur, tout à droite */
+.g1 .prompt.ton{height:96px;font-size:34px}
+.grid1{display:flex;flex-direction:column;gap:14px;width:100%}
 .card.arm{padding:2px 6px}
-.badge{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
-.badge.M{background:var(--maj)}.badge.m{background:var(--min)}
+.badge{position:absolute;top:50%;right:12px;transform:translateY(-50%);display:grid;place-items:center}
 .staff{display:block;width:100%;height:auto}
 .staff .ln{stroke:#CFCEC7;stroke-width:.7}
 .staff .clef path,.staff .gl path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
-.staff .clef path{stroke-width:1.5}
+.staff .clef path{stroke-width:2.4}
 .staff .clef circle{fill:var(--ink)}
 .pre{opacity:0;transform:translateY(10px)}
 .q .pre{transition:opacity .5s calc(var(--i)*140ms),transform .5s calc(var(--i)*140ms)}
@@ -109,15 +107,17 @@ button.card:active{transform:scale(.985)}
 /* paires */
 .pgrid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .pcol{display:flex;flex-direction:column;gap:12px}
-.pcol .card{height:100px}
-.pcol .card.ton{font-size:28px;gap:4px}
-.pcol .card.arm{padding:2px 4px}
+.pcol .card{height:76px}   /* toutes les cartes de Duo : même format */
+.pcol .card.ton{font-size:24px;padding:0 14px}
+.pcol .card.ton .ic{width:24px;height:24px}
+.pcol .card.arm{padding:0 4px;display:flex;align-items:center;justify-content:center}
+.pcol .card.arm .staff{width:auto;height:60px;max-width:100%}
 .card.sel{box-shadow:inset 0 0 0 2.5px var(--ink),var(--shadow)}
 .pgrid.guided .card{pointer-events:none}
 .pgrid.guided .card.lit{pointer-events:auto}
-.card.txt{display:flex;align-items:center;justify-content:center;height:84px;font-size:24px;font-weight:500;letter-spacing:.01em;text-align:center;padding:0 8px}
+.card.txt{display:flex;align-items:center;justify-content:center;height:84px;font-size:24px;font-weight:700;letter-spacing:-1px;text-align:center;padding:0 8px}
 .g2 .prompt.txt{height:96px}
-.pcol .card.txt{font-size:22px}
+.pcol .card.txt{font-size:22px;height:76px}
 .kb{display:flex;gap:3px}
 .k{flex:1;height:96px;border-radius:0 0 8px 8px;background:#fff;box-shadow:var(--shadow);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;color:var(--mute);transition:background-color .2s}
 .k.on.M{background:var(--maj)}.k.on.m{background:var(--min)}
@@ -163,3 +163,15 @@ button.card:active{transform:scale(.985)}
 
 /* nom de chaque altération, sous son symbole */
 .staff .an{font-size:11px;font-weight:600;text-anchor:middle;fill:#5E5E68}
+
+/* ---------- Leçons et félicitations : plein écran, centré en hauteur ---------- */
+.sheet.full{align-items:stretch;background:var(--bg);backdrop-filter:none}
+.sheet.full .panel{max-width:430px;height:100dvh;max-height:none;border-radius:0;box-shadow:none;background:var(--bg);
+  display:flex;flex-direction:column;padding:24px 24px calc(28px + env(safe-area-inset-bottom))}
+.sheet.full .micro{flex:1;justify-content:center;align-items:center;text-align:center;gap:18px;margin:0}
+.sheet.full .micro h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.sheet.full .micro .big{margin:0;font-size:16px;line-height:1.45;max-width:290px}
+.perso{width:150px;height:150px;flex:none}.perso.big{width:230px;height:auto}
+.sheet.full .kb{width:100%}
+.sheet.full .primary{height:64px;border-radius:32px;font-weight:700}
+.primary{box-shadow:var(--shadow)}
