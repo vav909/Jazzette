@@ -31,9 +31,10 @@ const GAMES = [null,
   { nom: 'Armure',   fin: "Tu portes l'armure comme un chevalier !" },
   { nom: 'Tonalité', fin: "Tu lis les ♯ et les ♭ d'un coup d'œil !" },
   { nom: 'Cousines', fin: 'Les cousines se sont retrouvées !' },
-  { nom: 'Mémo',     fin: 'Mémoire d’éléphant !' },
+  { nom: 'Paires',   fin: 'Toutes les paires se sont trouvées !' },
 ];
-const MEMO_MAX_MISS = 6;   // paires tonalité/armure ratées tolérées au solo du Mémo (à tester)
+const PAIRS_GOAL = 12;     // paires justes à réussir au solo du jeu Paires
+const PAIRS_MAX_MISS = 4;  // mauvaises associations tolérées avant de rejouer le palier (à tester)
 const SOLID_WINS = 3;      // réussites du premier coup pour devenir solide (à tester)
 
 const accWords = a => a > 0 ? SH.slice(0, a).join(' ') : a < 0 ? FL.slice(0, -a).join(' ') : 'rien';
@@ -91,7 +92,7 @@ const CLEF = 'M9 56C8 61 17 62 18 54L14 14C12 -2 21 -4 20 -12C19 -4 26 4 22 12C1
 function staffSVG(a, compact = false) {
   const top = 38, gap = 10, bottom = top + 4 * gap, yOf = s => bottom - s * gap / 2;
   const n = Math.abs(a), steps = a > 0 ? STEP_SH : STEP_FL, names = a > 0 ? SH : FL, dx = 26;
-  const W = compact ? Math.max(130, 72 + (n - 1) * dx + 24) : 240;   // compact : cartes du Mémo (plus étroites)
+  const W = compact ? Math.max(130, 72 + (n - 1) * dx + 24) : 240;   // compact : cartes du jeu Paires (plus étroites)
   let s = `<svg class="staff" viewBox="0 20 ${W} 88" aria-hidden="true">`;
   for (let i = 0; i < 5; i++) s += `<line class="ln" x1="4" x2="${W - 4}" y1="${top + i * gap}" y2="${top + i * gap}"/>`;
   s += `<g class="clef" transform="translate(12 ${top})"><path d="${CLEF}"/></g>`;
@@ -144,6 +145,11 @@ const tonEl = (fam, mode, btn = true) => {
   const t = btn ? 'button' : 'div';
   return h(`<${t} class="card ton ${mode}"><span class="nm">${tName(fam, mode)}</span>${ICON[mode === 'M' ? 'sun' : 'moon']}</${t}>`);
 };
+const accText = a => a === 0 ? 'aucun ♯ ni ♭' : accWords(a);
+const txtEl = (a, btn = true, mode = null) => {
+  const t = btn ? 'button' : 'div';
+  return h(`<${t} class="card txt">${accText(a)}${mode ? `<span class="badge ${mode}">${ICON[mode === 'M' ? 'sun' : 'moon']}</span>` : ''}</${t}>`);
+};
 const armEl = (a, btn = true, mode = null) => {
   const t = btn ? 'button' : 'div';
   return h(`<${t} class="card arm">${staffSVG(a)}${mode ? `<span class="badge ${mode}">${ICON[mode === 'M' ? 'sun' : 'moon']}</span>` : ''}</${t}>`);
@@ -172,7 +178,8 @@ function buildQ(game, fam, K) {
   const f = BY[fam], others = K.filter(x => x !== fam);
   if (game === 1) {
     const decoys = sample(others, 2).map(x => ({ kind: 'arm', a: BY[x].a, right: false }));
-    return { game, fam, mode: 'M', prompt: { kind: 'ton', fam, mode: 'M' },
+    const md = S.micro3 ? pick(['M', 'm']) : 'M';   // ☀ et ☾ dès la micro-leçon
+    return { game, fam, mode: md, prompt: { kind: 'ton', fam, mode: md },
       opts: shuffle([{ kind: 'arm', a: f.a, right: true }, ...decoys]) };
   }
   if (game === 2) {
@@ -183,7 +190,8 @@ function buildQ(game, fam, K) {
         : f.a < 0 ? (f.a === -1 ? 'Un seul bémol : c’est Fa.' : 'La tonalité est l’avant-dernier bémol.')
         : 'Aucune altération : c’est Do.')
       : 'La ☾ est la cousine d’une ☀ : cherche d’abord la ☀.';
-    return { game, fam, mode: md, hint, prompt: { kind: 'arm', a: f.a, mode: md },
+    const asText = S.done >= 5 && Math.random() < .4;   // dès le cycle 2 : parfois les ♯ ♭ écrits au lieu de la portée
+    return { game, fam, mode: md, hint, prompt: { kind: asText ? 'txt' : 'arm', a: f.a, mode: md },
       opts: shuffle([{ kind: 'ton', fam, mode: md, right: true }, ...decoys]) };
   }
   return { game: 3, fam, mode: 'M', prompt: { kind: 'arm', a: f.a }, opts: shuffle([
@@ -197,6 +205,7 @@ async function ask(q, phase, bonus = false) {
   const st = $('#stage'); st.innerHTML = ''; st.className = ''; $('#links').innerHTML = ''; setMsg('');
   const tuto = phase === 'tuto';
   const P = q.prompt.kind === 'ton' ? tonEl(q.prompt.fam, q.prompt.mode, false)
+    : q.prompt.kind === 'txt' ? txtEl(q.prompt.a, false, q.prompt.mode)
     : armEl(q.prompt.a, false, q.game === 2 ? q.prompt.mode : null);
   P.classList.add('prompt');
   const box = h(`<div class="${q.game === 3 ? 'grid2' : 'stack'}"></div>`);
@@ -251,58 +260,62 @@ async function ask(q, phase, bonus = false) {
   return { ok: false, replay };
 }
 
-/* ================= Mémo ================= */
-async function memo(phase, fams) {
+/* ================= Paires : 4 cartes à gauche, 4 à droite ================= */
+// Chaque paire = une tonalité (☀ ou ☾) montrée sous deux formes parmi : tonalité, armure, ♯ ♭ écrits.
+const PKINDS = ['ton', 'arm', 'txt'];
+const mkPair = fam => ({ fam, mode: pick(['M', 'm']), kinds: shuffle(PKINDS).slice(0, 2) });
+function pairEl(p, side) {
+  const k = p.kinds[side === 'L' ? 0 : 1];
+  const e = k === 'ton' ? tonEl(p.fam, p.mode) : k === 'arm' ? h(`<button class="card arm">${staffSVG(BY[p.fam].a, true)}</button>`) : txtEl(BY[p.fam].a);
+  e._p = p; e._side = side; e._k = k; return e;
+}
+async function pairs(phase, fams, K) {
   const st = $('#stage'); st.innerHTML = ''; st.className = ''; $('#links').innerHTML = ''; setMsg('');
-  const defs = shuffle(fams.flatMap(f => {
-    const mode = S.micro3 && Math.random() < .4 ? 'm' : 'M';
-    return [{ kind: 'T', fam: f, mode }, { kind: 'A', fam: f, mode }];
-  }));
-  const grid = h('<div class="mgrid"></div>');
-  const els = defs.map(c => {
-    const front = c.kind === 'T'
-      ? `<div class="face con ton ${c.mode}"><span class="nm">${tName(c.fam, c.mode)}</span>${ICON[c.mode === 'M' ? 'sun' : 'moon']}</div>`
-      : `<div class="face con arm">${staffSVG(BY[c.fam].a, true)}</div>`;
-    const e = h(`<button class="mc"><div class="in"><div class="face cov"></div>${front}</div></button>`);
-    e._c = c; grid.append(e); return e;
-  });
-  st.append(grid);
-  const mark = (i, s) => { run.dots[run.phase][i] = s; drawDots(); };
+  const tuto = phase === 'tuto', goal = tuto ? fams.length : PAIRS_GOAL;
+  const ps = fams.map(mkPair);
+  const colL = h('<div class="pcol"></div>'), colR = h('<div class="pcol"></div>'), grid = h('<div class="pgrid"></div>');
+  shuffle(ps).forEach(p => colL.append(pairEl(p, 'L')));
+  shuffle(ps).forEach(p => colR.append(pairEl(p, 'R')));
+  grid.append(colL, colR); st.append(grid);
+  const mark = (i, v) => { run.dots[run.phase][i] = v; drawDots(); };
+  const cards = () => $$('.card', grid);
 
-  if (phase === 'tuto') {
+  if (tuto) {   /* aucune erreur possible : on touche les deux cartes illuminées */
     grid.classList.add('guided');
-    let i = 0;
-    for (const f of fams) {
-      const t = els.find(e => e._c.fam === f && e._c.kind === 'T'), a = els.find(e => e._c.fam === f && e._c.kind === 'A');
-      for (const e of [t, a]) { e.classList.add('lit'); await tapOne(e); e.classList.remove('lit'); e.classList.add('up'); await sleep(650); }
-      link(t, a, 'edge'); t.classList.add('good'); a.classList.add('good'); chime(); mark(i++, 'ok'); await sleep(1000);
+    for (let i = 0; i < goal; i++) {
+      const a = cards().find(e => e._side === 'L' && !e.classList.contains('good') && e._p === ps[i]);
+      const b = cards().find(e => e._side === 'R' && e._p === ps[i]);
+      for (const e of [a, b]) { e.classList.add('lit'); await tapOne(e); e.classList.remove('lit'); e.classList.add('sel'); await sleep(350); }
+      a.classList.remove('sel'); b.classList.remove('sel'); a.classList.add('good'); b.classList.add('good'); chime(); mark(i, 'ok'); await sleep(900);
     }
     return { ok: true };
   }
 
   return new Promise(resolve => {
-    let first = null, locked = false, pairs = 0, miss = 0; const missed = new Set();
-    els.forEach(e => e.addEventListener('click', async () => {
-      if (locked || e.classList.contains('up')) return;
-      e.classList.add('up');
-      if (!first) { first = e; return; }
-      const a = first, b = e; first = null; locked = true;
-      const T = [a, b].find(x => x._c.kind === 'T'), Ar = [a, b].find(x => x._c.kind === 'A');
-      await sleep(550);
-      if (T && Ar && T._c.fam === Ar._c.fam) {
+    let sel = null, locked = false, done = 0, miss = 0; const missed = new Set();
+    const onScreen = () => new Set(cards().map(e => e._p.fam));
+    grid.addEventListener('click', async ev => {
+      const el = ev.target.closest('.card'); if (!el || locked || el.classList.contains('good')) return;
+      if (!sel) { sel = el; el.classList.add('sel'); return; }
+      if (sel === el) { el.classList.remove('sel'); sel = null; return; }
+      if (sel._side === el._side) { sel.classList.remove('sel'); sel = el; el.classList.add('sel'); return; }
+      const a = sel, b = el; sel = null; a.classList.remove('sel'); locked = true;
+      if (a._p === b._p) {
         a.classList.add('good'); b.classList.add('good'); chime();
-        if (!missed.has(T._c.fam)) recordOk(T._c.fam);
-        mark(pairs++, 'ok'); locked = false;
-        if (pairs === fams.length) { await sleep(500); resolve({ ok: true }); }
-        return;
+        if (!missed.has(a._p.fam)) recordOk(a._p.fam);
+        mark(done++, 'ok'); await sleep(550);
+        if (done >= goal) return resolve({ ok: true });
+        const free = K.filter(f => !onScreen().has(f) || f === a._p.fam);
+        const np = mkPair(sample(free.filter(f => f !== a._p.fam), 1, f => 1 + (card(f).fragile ? 3 : 0))[0] || a._p.fam);
+        a.replaceWith(pairEl(np, 'L')); b.replaceWith(pairEl(np, 'R'));
+        locked = false; return;
       }
-      if (T && Ar) {   // une tonalité face à la mauvaise armure : on corrige en une phrase
-        miss++; missed.add(T._c.fam); a.classList.add('bad'); b.classList.add('bad');
-        setMsg(fixMsg(T._c.fam, T._c.mode), 'err'); await sleep(1700); setMsg('');
-      } else await sleep(650);
-      a.classList.remove('up', 'bad'); b.classList.remove('up', 'bad'); locked = false;
-      if (miss > MEMO_MAX_MISS) resolve({ lost: true });
-    }));
+      miss++; const t = [a, b].find(x => x._k === 'ton') || a;
+      missed.add(a._p.fam); missed.add(b._p.fam); a.classList.add('bad'); b.classList.add('bad');
+      recordErr(t._p.fam); if (t._k === 'ton') setMsg(fixMsg(t._p.fam, t._p.mode), 'err');
+      await sleep(1700); setMsg(''); a.classList.remove('bad'); b.classList.remove('bad'); locked = false;
+      if (miss > PAIRS_MAX_MISS) resolve({ lost: true });
+    });
   });
 }
 
@@ -339,6 +352,46 @@ function micro() {
   });
 }
 
+/* Palier 0 : on écoute la même gamme, posée sur Do (☀) puis sur La (☾) */
+const KEYS = [['la', 220], ['si', 246.94], ['do', 261.63], ['ré', 293.66], ['mi', 329.63], ['fa', 349.23], ['sol', 392], ['la', 440], ['si', 493.88], ['do', 523.25]];
+function playNote(f, t, d) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05);
+}
+function listen() {
+  return new Promise(res => {
+    openSheet(`<div class="micro">
+      <div class="kb">${KEYS.map(([n], i) => `<div class="k" data-i="${i}">${n}</div>`).join('')}</div>
+      <div class="grid2"><button class="card ton M" id="hM"><span class="nm">DoM</span>${ICON.sun}</button><button class="card ton m" id="hm"><span class="nm">Lam</span>${ICON.moon}</button></div>
+      <p class="big">${sym('Touche ☀, puis ☾. Mêmes notes : on se pose juste ailleurs.')}</p></div>
+      <button class="primary" id="mOk" disabled>OK</button>`);
+    const heard = new Set(); let busy = false;
+    const play = async mode => {
+      if (busy) return; busy = true;
+      $$('.k').forEach(k => k.className = 'k');
+      try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') await actx.resume();
+      } catch (e) {}
+      const idx = mode === 'M' ? [2, 3, 4, 5, 6, 7, 8, 9] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const t0 = actx ? actx.currentTime + .05 : 0;
+      for (let i = 0; i < idx.length; i++) {
+        const last = i === idx.length - 1, k = $(`.k[data-i="${idx[i]}"]`);
+        try { if (actx) playNote(KEYS[idx[i]][1], t0 + i * .42, last ? 1.4 : .5); } catch (e) {}
+        await new Promise(r => setTimeout(r, i === 0 ? 50 : 420));
+        if (!k) return;
+        k.classList.add('on', mode); if (last) k.classList.add('home');
+      }
+      heard.add(mode); busy = false; if (heard.size === 2) $('#mOk').disabled = false;
+    };
+    $('#hM').onclick = () => play('M'); $('#hm').onclick = () => play('m');
+    $('#mOk').onclick = () => { closeSheet(); res(); };
+  });
+}
+async function intro() { await listen(); await micro(); }
+
 async function playPalier(n) {
   const my = ++token;
   const c = Math.ceil(n / 4), g = (n - 1) % 4 + 1, K = knownAt(c), fresh = ADD[c - 1], old = K.filter(f => !fresh.includes(f));
@@ -347,18 +400,20 @@ async function playPalier(n) {
   const before = new Set(K.filter(f => card(f).solid));
   closeSheet(); show('game'); drawStrip(K); drawDots(); $('#stage').innerHTML = ''; setMsg('');
 
+  /* 0. Palier 0 (une seule fois) : ☀ et ☾ partagent les mêmes notes */
+  if (!S.micro3) { await intro(); if (my !== token) return; S.micro3 = true; save(); }
+
   /* 1. Échauffement (dès le cycle 2) : 3 questions d'anciens paliers, en solo */
   if (c >= 2) {
     run.phase = 'warm'; drawDots();
     const fams = sample(old, 3, fragileW);
     for (let i = 0; i < 3; i++) await runQ(buildQ(pick(S.micro3 ? [1, 2, 3] : [1, 2]), fams[i], old), 'warm', i, old);
   }
-  if (g === 3 && !S.micro3) { await micro(); S.micro3 = true; save(); }
 
   /* 2. Tuto : 4 tours, aucune erreur possible */
   run.phase = 'tuto'; drawDots();
   const tutoFams = c === 1 ? ADD[0] : shuffle([...fresh, ...sample(old, 4 - fresh.length, fragileW)]);
-  if (g === 4) await memo('tuto', tutoFams);
+  if (g === 4) await pairs('tuto', tutoFams, K);
   else for (let i = 0; i < 4; i++) { await ask(buildQ(g, tutoFams[i], K), 'tuto'); run.dots.tuto[i] = 'ok'; drawDots(); }
   run.dots.tuto = ['ok', 'ok', 'ok', 'ok'];
 
@@ -366,7 +421,7 @@ async function playPalier(n) {
   run.phase = 'solo'; run.errors = 0; drawDots();
   const soloFams = c === 1 ? shuffle(ADD[0]) : sample(K, 4, f => 1 + (fresh.includes(f) ? 3 : 0) + (card(f).fragile ? 3 : 0));
   let lost = null;
-  if (g === 4) { const r = await memo('solo', soloFams); if (r.lost) lost = 'Trop d’hésitations. On la refait.'; }
+  if (g === 4) { run.dots.solo = Array(PAIRS_GOAL).fill(''); drawDots(); const r = await pairs('solo', soloFams, K); if (r.lost) lost = 'Trop d’hésitations. On la refait.'; }
   else for (let i = 0; i < 4; i++) {
     await runQ(buildQ(g, soloFams[i], K), 'solo', i, K);
     if (run.errors >= 2) { lost = 'Deux erreurs. On la refait.'; break; }
