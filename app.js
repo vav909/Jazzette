@@ -95,7 +95,8 @@ function staffSVG(a, compact = false) {
   const W = compact ? Math.max(130, 72 + (n - 1) * dx + 24) : 240;   // compact : cartes du jeu Paires (plus étroites)
   let s = `<svg class="staff" viewBox="0 20 ${W} 88" aria-hidden="true">`;
   for (let i = 0; i < 5; i++) s += `<line class="ln" x1="4" x2="${W - 4}" y1="${top + i * gap}" y2="${top + i * gap}"/>`;
-  s += `<g class="clef" transform="translate(12 ${top})"><path d="${CLEF}"/></g>`;
+  s += compact ? `<g class="clef" transform="translate(15 ${top + 5}) scale(.8)"><path d="${CLEF}"/></g>`   // clé réduite de 20 % dans les Paires
+    : `<g class="clef" transform="translate(12 ${top})"><path d="${CLEF}"/></g>`;
   for (let i = 0; i < n; i++) {
     const x = 72 + i * dx, y = yOf(steps[i]);
     s += (a > 0 ? sharp(x, y) : flat(x, y)) + `<text class="an" x="${x}" y="100">${names[i]}</text>`;   // nom sous le symbole
@@ -156,6 +157,7 @@ const armEl = (a, btn = true, mode = null) => {
 };
 
 function link(a, b, shape = 'curve') {
+  return;   // trait vert supprimé (décision Eva)
   const g = $('#game').getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
   const X = v => (v - g.left).toFixed(1), Y = v => (v - g.top).toFixed(1);
   const ya = ra.top + ra.height / 2, yb = rb.top + rb.height / 2;
@@ -262,8 +264,8 @@ async function ask(q, phase, bonus = false) {
 
 /* ================= Paires : 4 cartes à gauche, 4 à droite ================= */
 // Chaque paire = une tonalité (☀ ou ☾) montrée sous deux formes parmi : tonalité, armure, ♯ ♭ écrits.
-const PKINDS = ['ton', 'arm', 'txt'];
-const mkPair = fam => ({ fam, mode: pick(['M', 'm']), kinds: shuffle(PKINDS).slice(0, 2) });
+// Toujours une carte tonalité + une carte armure ou ♯ ♭ écrits (on reconnaît des tonalités, on ne lit pas de partition). La tonalité est à gauche ou à droite.
+const mkPair = fam => { const o = pick(['arm', 'txt']); return { fam, mode: pick(['M', 'm']), kinds: Math.random() < .5 ? ['ton', o] : [o, 'ton'] }; };
 function pairEl(p, side) {
   const k = p.kinds[side === 'L' ? 0 : 1];
   const e = k === 'ton' ? tonEl(p.fam, p.mode) : k === 'arm' ? h(`<button class="card arm">${staffSVG(BY[p.fam].a, true)}</button>`) : txtEl(BY[p.fam].a);
