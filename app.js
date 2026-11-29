@@ -33,6 +33,7 @@ const GAMES = [null,
   { nom: 'Cousines', fin: 'Les cousines se sont retrouvées !' },
   { nom: 'Paires',   fin: 'Toutes les paires se sont trouvées !' },
 ];
+const ORDER = [3, 1, 2, 4];   // ordre des jeux dans un cycle : Cousines, Armure, Tonalité, Paires (on commence par les relatives)
 const PAIRS_GOAL = 12;     // paires justes à réussir au solo du jeu Paires
 const PAIRS_MAX_MISS = 4;  // mauvaises associations tolérées avant de rejouer le palier (à tester)
 const SOLID_WINS = 3;      // réussites du premier coup pour devenir solide (à tester)
@@ -396,7 +397,7 @@ async function intro() { await listen(); await micro(); }
 
 async function playPalier(n) {
   const my = ++token;
-  const c = Math.ceil(n / 4), g = (n - 1) % 4 + 1, K = knownAt(c), fresh = ADD[c - 1], old = K.filter(f => !fresh.includes(f));
+  const c = Math.ceil(n / 4), g = ORDER[(n - 1) % 4], K = knownAt(c), fresh = ADD[c - 1], old = K.filter(f => !fresh.includes(f));
   const fragileW = f => 1 + (card(f).fragile ? 3 : 0);
   run = { n, c, g, phase: '', errors: 0, dots: { warm: c >= 2 ? ['', '', ''] : [], tuto: ['', '', '', ''], solo: ['', '', '', ''] } };
   const before = new Set(K.filter(f => card(f).solid));
@@ -455,7 +456,7 @@ function renderHome() {
     let tiles = '';
     for (let i = 1; i <= 4; i++) {
       const n = (c - 1) * 4 + i, st = n <= S.done ? 'done' : n === S.done + 1 ? 'now' : 'locked';
-      tiles += `<button class="tile ${st}" data-n="${n}" ${st === 'locked' ? 'disabled' : ''}><b>${n}</b><small>${GAMES[i].nom}</small>${st === 'done' ? ICON.check : st === 'locked' ? ICON.lock : ''}</button>`;
+      tiles += `<button class="tile ${st}" data-n="${n}" ${st === 'locked' ? 'disabled' : ''}><b>${n}</b><small>${GAMES[ORDER[i - 1]].nom}</small>${st === 'done' ? ICON.check : st === 'locked' ? ICON.lock : ''}</button>`;
     }
     path += `<section><div class="cyc-h"><span>Cycle ${c}</span><span>${c === 1 ? '' : '+ ' + ADD[c - 1].map(f => BY[f].n + 'M').join(' ')}</span></div><div class="tiles">${tiles}</div></section>`;
   }

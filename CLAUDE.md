@@ -12,7 +12,7 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
 - Pictos (☀ ☾, boutons) toujours en SVG, jamais en symbole texte (emoji sur Android).
 - Notation des tonalités partout (cartes, messages, bilan) : `M` = majeur, `m` = mineur, collé au nom : FaM, Fam, Si♭M, Sol♯m. Pas de « majeur » / « mineur » écrits.
 - Textes : français, tutoiement, phrases courtes, peu de texte. Jamais « c'est parti », « manche » ni « objectif » à l'écran.
-- Chapitre 5 : 5 cycles, 20 paliers, 4 jeux (Trouve l'armure, Trouve la tonalité, Les cousines, Paires).
+- Chapitre 5 : 5 cycles, 20 paliers, 4 jeux, dans cet ordre à chaque cycle : Les cousines, Trouve l'armure, Trouve la tonalité, Paires (on commence par les relatives : fa♯ do♯ à la clé = RéM et Sim).
   Palier 0 (une fois, avant le palier 1) : on écoute la même gamme posée sur Do ☀ puis sur La ☾, puis le mot « relatives ». ☀ et ☾ sont mêlés dès le palier 1.
   Paires : 4 cartes à gauche, 4 à droite (toujours une tonalité face à une armure ou à des ♯ ♭ écrits, la tonalité à gauche ou à droite ; majeur et mineur brassés ; pas d’armure face à ♯ ♭ écrits) ; paire juste = les 2 cartes sont remplacées ; solo = 12 paires justes.
   Tonalité : dès le cycle 2, la question est parfois donnée en ♯ ♭ écrits (au lieu de la portée).
