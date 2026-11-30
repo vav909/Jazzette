@@ -9,7 +9,7 @@ const KEYS6 = [{ t: 'F', d: 3, sig: -1, semi: 5 }, { t: 'C', d: 0, sig: 0, semi:
 const nm6 = (k, d) => { const L = LET[((d % 7) + 7) % 7]; return L + (k.sig < 0 && L === 'B' ? '♭' : k.sig > 0 && L === 'F' ? '♯' : ''); };
 const X6 = n => 138 + 24 * (n - 1);              // abscisse du degré n (24 px par degré)
 const Y6 = d => 108 - (d - 2) * 8;               // hauteur d'une note sur la portée (E4 = ligne du bas)
-const C6 = { house: '#DBBFEE', sun: '#FFDD55', moon: '#C3C3E6', mount: '#B4E67E', cloud: '#FFBBD1' };
+const C6 = { house: '#DBBFEE', sun: '#FFDD55', moon: '#9090C3', mount: '#B4E67E', cloud: '#FFBBD1' };
 const INK6 = '#2B2B33';
 
 /* ================= Pictos : pleins, sans forme colorée autour. ☀ et ☾ = ceux du chapitre 5 ================= */
