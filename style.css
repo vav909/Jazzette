@@ -51,8 +51,10 @@ h1{margin:0;font-size:30px;font-weight:650}
 
 /* ---------- Jeu ---------- */
 #game{position:relative}
-.bar{display:flex;align-items:center;justify-content:space-between;height:56px;margin:0 -10px}
-.dots{display:flex;gap:16px;align-items:center}
+.bar{display:flex;align-items:center;justify-content:space-between;height:56px}
+.gname{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.barR{display:flex;margin-right:-10px}
+.dots{display:flex;gap:16px;align-items:center;justify-content:center;min-height:14px}
 .dots .grp{display:flex;gap:6px;opacity:.45;transition:opacity .3s}
 .dots .grp.cur{opacity:1}
 .dots i{width:8px;height:8px;border-radius:50%;background:#E4E4DD;display:block;transition:background-color .3s}
@@ -60,14 +62,15 @@ h1{margin:0;font-size:30px;font-weight:650}
 .dots .warm i{width:6px;height:6px}
 .dots i.ok{background:#8CCB9B;border:0}
 .dots i.bad{background:#E99A9A;border:0}
-#stage{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;padding:6px 0}
+#stage{flex:1;display:flex;flex-direction:column;justify-content:flex-end;position:relative;padding:0}
 #stage::after{content:"";position:absolute;inset:-30px -24px;background:var(--ok);opacity:0;pointer-events:none;z-index:0}
 #stage.flash::after{animation:flash .55s}
 #stage.fin .q,#stage.fin .pgrid{opacity:.45;filter:saturate(.7);transition:opacity .5s}
 .q{position:relative;z-index:1;display:flex;flex-direction:column;gap:24px}
 .stack{display:flex;flex-direction:column;gap:14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.msg{min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:max(14px,env(safe-area-inset-bottom));font-size:18px}
+.msg{position:absolute;left:24px;right:24px;top:118px;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px}   /* le retour d'une réponse s'affiche en haut, le jeu reste ferré en bas */
+#game{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .msg span{padding:10px 18px;border-radius:16px;animation:rise .35s both}
 .msg.err span{background:var(--bad);border:1px solid #EBB4B4}
 .msg.win span{background:var(--ok);font-size:20px;font-weight:600}
@@ -82,7 +85,6 @@ button.card:active{transform:scale(.985)}
 .card.ton{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;height:84px;padding:0 18px;font-size:28px}
 .card.ton .nm{font-weight:800;letter-spacing:-1px;line-height:1.1}   /* référence des textes gras */
 .card.ton .ic{width:26px;height:26px}   /* ☀ ☾ : centrés en hauteur, tout à droite */
-.g1 .prompt.ton{height:96px;font-size:34px}
 .grid1{display:flex;flex-direction:column;gap:14px;width:100%}
 .card.arm{padding:2px 6px}
 .badge{position:absolute;top:50%;right:12px;transform:translateY(-50%);display:grid;place-items:center}
@@ -116,12 +118,7 @@ button.card:active{transform:scale(.985)}
 .pgrid.guided .card{pointer-events:none}
 .pgrid.guided .card.lit{pointer-events:auto}
 .card.txt{display:flex;align-items:center;justify-content:center;height:84px;font-size:24px;font-weight:700;letter-spacing:-1px;text-align:center;padding:0 8px}
-.g2 .prompt.txt{height:96px}
 .pcol .card.txt{font-size:22px;height:76px}
-.kb{display:flex;gap:3px}
-.k{flex:1;height:96px;border-radius:0 0 8px 8px;background:#fff;box-shadow:var(--shadow);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;color:var(--mute);transition:background-color .2s}
-.k.on.M{background:var(--maj)}.k.on.m{background:var(--min)}
-.k.home{box-shadow:inset 0 0 0 2.5px var(--ink);color:var(--ink);font-weight:600}
 .primary:disabled{opacity:.35;box-shadow:none}
 
 /* ---------- Fenêtre / debug ---------- */
@@ -172,6 +169,39 @@ button.card:active{transform:scale(.985)}
 .sheet.full .micro h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.05}
 .sheet.full .micro .big{margin:0;font-size:16px;line-height:1.45;max-width:290px}
 .perso{width:150px;height:150px;flex:none}.perso.big{width:230px;height:auto}
-.sheet.full .kb{width:100%}
 .sheet.full .primary{height:64px;border-radius:32px;font-weight:700}
 .primary{box-shadow:var(--shadow)}
+
+/* ---------- Énoncé de question : fond neutre, sans cerclage ; seules les réponses sont des cartes ---------- */
+.card.prompt{background:none;box-shadow:none;border-radius:0}
+.card.prompt.lit{background:rgba(43,43,51,.06)!important;box-shadow:none!important;border-radius:18px}
+.card.ton.prompt{flex-direction:column;justify-content:center;gap:8px;height:auto;padding:10px 0;font-size:44px}
+.card.ton.prompt .ic{width:30px;height:30px}
+.card.arm.prompt{padding:0}
+.card.txt.prompt{height:auto;padding:10px 0;font-size:34px}
+.prompt .badge{top:0;transform:none}
+
+/* ---------- Duo : grandes cartes, picto sous le texte, ferré en bas ---------- */
+.pgrid{gap:14px}
+.pcol{gap:14px}
+.pcol .card{height:108px}
+.pcol .card.ton{flex-direction:column;justify-content:center;gap:6px;padding:0;font-size:28px}
+.pcol .card.ton .ic{width:26px;height:26px}
+.pcol .card.arm .staff{height:84px}
+.pcol .card.txt{font-size:26px;height:108px}
+
+/* ---------- Parcours : micro-leçons cerclées de noir ---------- */
+.lesson{width:100%;height:52px;margin-bottom:12px;border:2px solid var(--ink);border-radius:26px;background:none;display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--ink)}
+.lesson .lt{font-weight:700;font-size:15px}
+.lesson .ls{margin-left:auto;font-size:12px;font-weight:500;color:var(--mute)}
+.lesson.locked{border-color:#D9D9D2;color:#B5B5AE;cursor:default}
+.lesson:active:not(.locked){transform:scale(.985)}
+
+/* ---------- Clavier de piano ---------- */
+.piano{position:relative;display:flex;width:100%;height:150px;border:1px solid var(--ink);border-radius:0 0 10px 10px;overflow:hidden;background:#fff}
+.wk{flex:1;border-right:1px solid var(--ink);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:9px;color:var(--mute);transition:background-color .2s}
+.wk:last-of-type{border-right:0}
+.bk{position:absolute;top:0;height:60%;background:var(--ink);border-radius:0 0 4px 4px;transition:background-color .2s}
+.wk.on.M{background:var(--maj)}.wk.on.m{background:var(--min)}
+.bk.on.M{background:#E0B000}.bk.on.m{background:#6D8FD8}
+.sheet.full .piano{margin:2px 0}

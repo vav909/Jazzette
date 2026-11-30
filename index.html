@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app">
@@ -22,10 +22,13 @@
 
   <section id="game" class="screen">
     <div class="bar">
-      <button class="ico" id="quit" aria-label="Quitter"></button>
-      <div id="dots" class="dots"></div>
-      <button class="ico" id="gdbg" aria-label="Menu debug"></button>
+      <div id="gname" class="gname"></div>
+      <div class="barR">
+        <button class="ico" id="gdbg" aria-label="Menu debug"></button>
+        <button class="ico" id="quit" aria-label="Quitter"></button>
+      </div>
     </div>
+    <div id="dots" class="dots"></div>
     <div id="strip" class="strip"></div>
     <main id="stage"></main>
     <div id="msg" class="msg"></div>
@@ -35,6 +38,6 @@
   <section id="end" class="screen"></section>
   <div id="sheet" class="sheet" hidden></div>
 </div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
