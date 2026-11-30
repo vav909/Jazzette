@@ -20,6 +20,7 @@ const TONS = [
 const BY = Object.fromEntries(TONS.map(t => [t.id, t]));
 const ADD = [['do', 'sol', 'fa', 're'], ['sib', 'la'], ['mib', 'mi'], ['lab', 'si'], ['reb', 'fas']];
 const knownAt = c => ADD.slice(0, c).flat();
+const ROOT = { do: 0, sol: 7, fa: 5, re: 2, sib: 10, la: 9, mib: 3, mi: 4, lab: 8, si: 11, reb: 1, fas: 6 };   // note de la tonalité majeure (0 = do)
 
 const SH = ['fa♯', 'do♯', 'sol♯', 'ré♯', 'la♯', 'mi♯'];
 const FL = ['si♭', 'mi♭', 'la♭', 'ré♭', 'sol♭', 'do♭'];
@@ -28,12 +29,12 @@ const STEP_SH = [8, 5, 9, 6, 3, 7, 4];   // fa5 do5 sol5 ré5 la4 mi5 si4
 const STEP_FL = [4, 7, 3, 6, 2, 5, 1];   // si4 mi5 la4 ré5 sol4 do5 fa4
 
 const GAMES = [null,
-  { nom: 'Armure',   fin: "Tu portes l'armure comme un chevalier !" },
-  { nom: 'Tonalité', fin: "Tu lis les ♯ et les ♭ d'un coup d'œil !" },
-  { nom: 'Cousines', fin: 'Les cousines se sont retrouvées !' },
-  { nom: 'Duo',      fin: 'Tous les duos se sont trouvés !' },
+  { nom: 'Armure',   titre: "Trouve l'armure", fin: "Tu portes l'armure comme un chevalier !" },
+  { nom: 'Tonalité', titre: 'Trouve la tonalité', fin: "Tu lis les ♯ et les ♭ d'un coup d'œil !" },
+  { nom: 'Cousines', titre: 'Les cousines', fin: 'Les cousines se sont retrouvées !' },
+  { nom: 'Duo',      titre: 'Duo', fin: 'Tous les duos se sont trouvés !' },
 ];
-const ORDER = [3, 1, 2, 4];   // ordre des jeux dans un cycle : Cousines, Armure, Tonalité, Paires (on commence par les relatives)
+const ORDER = [3, 1, 2, 4];   // ordre des jeux dans un cycle : Cousines, Armure, Tonalité, Duo (on commence par les relatives)
 const PAIRS_GOAL = 12;     // paires justes à réussir au solo du jeu Paires
 const PAIRS_MAX_MISS = 4;  // mauvaises associations tolérées avant de rejouer le palier (à tester)
 const SOLID_WINS = 3;      // réussites du premier coup pour devenir solide (à tester)
@@ -82,6 +83,7 @@ const ICON = {
   lock: `<svg class="ic" ${A}><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
   check: `<svg class="ic" ${A}><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
   bulb: `<svg class="ic" ${A}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>`,
+  piano: `<svg class="ic" ${A}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 13v6M6 13v6M18 13v6"/><path d="M9 5v8M15 5v8" stroke-width="2.8"/></svg>`,
   arrow: `<svg class="ic" ${A}><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
 };
 const sym = t => t.replace(/☀/g, ICON.sun).replace(/☾/g, ICON.moon);
@@ -114,8 +116,8 @@ function staffSVG(a, compact = false) {
 
 /* ================= État et sauvegarde ================= */
 const KEY = 'jazzette-ch5-v1';
-const fresh = () => ({ v: 1, done: 0, cards: {}, micro3: false, dayOffset: 0, sound: true });
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch (e) {} return fresh(); }
+const fresh = () => ({ v: 1, done: 0, cards: {}, micro3: false, lessons: {}, dayOffset: 0, sound: true });
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) { j.lessons = j.lessons || {}; return j; } } catch (e) {} return fresh(); }
 let S = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const today = () => new Date(Date.now() + S.dayOffset * 864e5).toISOString().slice(0, 10);
@@ -212,6 +214,7 @@ function buildQ(game, fam, K) {
 const setMsg = (t, kind = '') => { const m = $('#msg'); m.className = 'msg ' + kind; m.innerHTML = t ? `<span>${t}</span>` : ''; };
 
 async function ask(q, phase, bonus = false) {
+  $('#gname').textContent = GAMES[q.game].titre;
   const st = $('#stage'); st.innerHTML = ''; st.className = ''; $('#links').innerHTML = ''; setMsg('');
   const tuto = phase === 'tuto';
   const P = q.prompt.kind === 'ton' ? tonEl(q.prompt.fam, q.prompt.mode, false)
@@ -280,6 +283,7 @@ function pairEl(p, side) {
   e._p = p; e._side = side; e._k = k; return e;
 }
 async function pairs(phase, fams, K, goalN) {
+  $('#gname').textContent = GAMES[4].titre;
   const st = $('#stage'); st.innerHTML = ''; st.className = ''; $('#links').innerHTML = ''; setMsg('');
   const tuto = phase === 'tuto', goal = tuto ? fams.length : (goalN || PAIRS_GOAL);
   const ps = fams.map(mkPair);
@@ -351,47 +355,62 @@ async function runQ(q, phase, i, K) {
   return r;
 }
 
-function micro() {
+/* ================= Début de cycle : micro-leçon des relatives, puis on écoute 2 gammes ================= */
+function micro(f) {
   return new Promise(res => {
     openSheet(`<div class="micro">${PERSO}<h2>Les relatives</h2>
-      <p class="big">${sym('DoM ☀ et Lam ☾ ont la même armure. On dit qu’elles sont relatives.')}</p>
-      <div class="grid1"><div class="card ton M"><span class="nm">DoM</span>${ICON.sun}</div><div class="card ton m"><span class="nm">Lam</span>${ICON.moon}</div></div></div>
+      <p class="big">${sym(`${tName(f, 'M')} ☀ et ${tName(f, 'm')} ☾ ont la même armure. On dit qu’elles sont relatives.`)}</p>
+      <div class="grid1"><div class="card ton M"><span class="nm">${tName(f, 'M')}</span>${ICON.sun}</div><div class="card ton m"><span class="nm">${tName(f, 'm')}</span>${ICON.moon}</div></div></div>
       <button class="primary" id="mOk">OK</button>`, true);
     $('#mOk').onclick = () => { closeSheet(); res(); };
   });
 }
 
-/* Palier 0 : on écoute la même gamme, posée sur Do (☀) puis sur La (☾) */
-const KEYS = [['la', 220], ['si', 246.94], ['do', 261.63], ['ré', 293.66], ['mi', 329.63], ['fa', 349.23], ['sol', 392], ['la', 440], ['si', 493.88], ['do', 523.25]];
+/* Clavier de piano : toutes les touches (noires comprises) restent visibles, même hors de la gamme */
+const MAJ = [0, 2, 4, 5, 7, 9, 11, 12], MIN = [0, 2, 3, 5, 7, 8, 10, 12];
+const WHITE = { 0: 'do', 2: 'ré', 4: 'mi', 5: 'fa', 7: 'sol', 9: 'la', 11: 'si' };
+const midiHz = m => 440 * 2 ** ((m - 69) / 12);
+function pianoHTML(lo = 60, hi = 84) {
+  const whites = []; for (let m = lo; m <= hi; m++) if (WHITE[m % 12]) whites.push(m);
+  const w = 100 / whites.length;
+  let s = '<div class="piano">' + whites.map(m => `<div class="wk" data-m="${m}"><span>${WHITE[m % 12]}</span></div>`).join('');
+  let wi = -1;
+  for (let m = lo; m <= hi; m++) {
+    if (WHITE[m % 12]) { wi++; continue; }
+    s += `<div class="bk" data-m="${m}" style="left:${((wi + 1) * w - w * .3).toFixed(3)}%;width:${(w * .6).toFixed(3)}%"></div>`;
+  }
+  return s + '</div>';
+}
 function playNote(f, t, d) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = 'triangle'; o.frequency.value = f;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + d);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05);
 }
-function listen() {
+function listen(f) {   // la même gamme posée sur la ☀ puis sur sa ☾ relative
   return new Promise(res => {
     openSheet(`<div class="micro">${PERSO}<h2>Écoute</h2>
       <p class="big">${sym('Touche ☀, puis ☾. Mêmes notes : on se pose juste ailleurs.')}</p>
-      <div class="kb">${KEYS.map(([n], i) => `<div class="k" data-i="${i}">${n}</div>`).join('')}</div>
-      <div class="grid1"><button class="card ton M" id="hM"><span class="nm">DoM</span>${ICON.sun}</button><button class="card ton m" id="hm"><span class="nm">Lam</span>${ICON.moon}</button></div></div>
+      ${pianoHTML()}
+      <div class="grid1"><button class="card ton M" id="hM"><span class="nm">${tName(f, 'M')}</span>${ICON.sun}</button><button class="card ton m" id="hm"><span class="nm">${tName(f, 'm')}</span>${ICON.moon}</button></div></div>
       <button class="primary" id="mOk" disabled>OK</button>`, true);
     const heard = new Set(); let busy = false;
     const play = async mode => {
       if (busy) return; busy = true;
-      $$('.k').forEach(k => k.className = 'k');
+      $$('.wk,.bk').forEach(k => k.classList.remove('on', 'M', 'm'));
       try {
         actx = actx || new (window.AudioContext || window.webkitAudioContext)();
         if (actx.state === 'suspended') await actx.resume();
       } catch (e) {}
-      const idx = mode === 'M' ? [2, 3, 4, 5, 6, 7, 8, 9] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const base = 60 + (mode === 'M' ? ROOT[f] : (ROOT[f] + 9) % 12);
+      const notes = (mode === 'M' ? MAJ : MIN).map(i => base + i);
       const t0 = actx ? actx.currentTime + .05 : 0;
-      for (let i = 0; i < idx.length; i++) {
-        const last = i === idx.length - 1, k = $(`.k[data-i="${idx[i]}"]`);
-        try { if (actx) playNote(KEYS[idx[i]][1], t0 + i * .42, last ? 1.4 : .5); } catch (e) {}
+      for (let i = 0; i < notes.length; i++) {
+        const last = i === notes.length - 1, k = $(`[data-m="${notes[i]}"]`);
+        try { if (actx) playNote(midiHz(notes[i]), t0 + i * .42, last ? 1.4 : .5); } catch (e) {}
         await new Promise(r => setTimeout(r, i === 0 ? 50 : 420));
-        if (!k) return;
-        k.classList.add('on', mode); if (last) k.classList.add('home');
+        if (!k) { busy = false; return; }
+        k.classList.add('on', mode);
       }
       heard.add(mode); busy = false; if (heard.size === 2) $('#mOk').disabled = false;
     };
@@ -399,7 +418,11 @@ function listen() {
     $('#mOk').onclick = () => { closeSheet(); res(); };
   });
 }
-async function intro() { await listen(); await micro(); }
+async function lessons(c) {   // les 2 nouvelles tonalités du cycle (☀ et leur ☾)
+  const fams = ADD[c - 1].slice(0, 2);
+  await micro(fams[0]);
+  for (const f of fams) await listen(f);
+}
 
 async function playPalier(n) {
   const my = ++token;
@@ -409,8 +432,8 @@ async function playPalier(n) {
   const before = new Set(K.filter(f => card(f).solid));
   closeSheet(); show('game'); drawStrip(K); drawDots(); $('#stage').innerHTML = ''; setMsg('');
 
-  /* 0. Palier 0 (une seule fois) : ☀ et ☾ partagent les mêmes notes */
-  if (!S.micro3) { await intro(); if (my !== token) return; S.micro3 = true; save(); }
+  /* 0. Début de cycle : micro-leçon des relatives, puis on écoute 2 gammes */
+  if ((!S.lessons[c] && (n - 1) % 4 === 0) || !S.micro3) { await lessons(c); if (my !== token) return; S.lessons[c] = true; S.micro3 = true; save(); }
 
   /* 1. Échauffement (dès le cycle 2) : 3 questions d'anciens paliers, en solo */
   if (c >= 2) {
@@ -491,7 +514,9 @@ function renderHome() {
       const n = (c - 1) * 4 + i, st = n <= S.done ? 'done' : n === S.done + 1 ? 'now' : 'locked';
       tiles += `<button class="tile ${st}" data-n="${n}" ${st === 'locked' ? 'disabled' : ''}><b>${n}</b><small>${GAMES[ORDER[i - 1]].nom}</small>${st === 'done' ? ICON.check : st === 'locked' ? ICON.lock : ''}</button>`;
     }
-    path += `<section><div class="cyc-h"><span>Cycle ${c}</span><span>${c === 1 ? '' : '+ ' + ADD[c - 1].map(f => BY[f].n + 'M').join(' ')}</span></div><div class="tiles">${tiles}</div></section>`;
+    const lk = c > kc, lf = ADD[c - 1].slice(0, 2);
+    const lrow = `<button class="lesson${lk ? ' locked' : ''}" data-c="${c}" ${lk ? 'disabled' : ''}>${ICON.piano}<span class="lt">Les relatives</span><span class="ls">${lf.map(f => BY[f].n + 'M ' + BY[f].rel + 'm').join(' · ')}</span></button>`;
+    path += `<section><div class="cyc-h"><span>Cycle ${c}</span><span>${c === 1 ? '' : '+ ' + ADD[c - 1].map(f => BY[f].n + 'M').join(' ')}</span></div>${lrow}<div class="tiles">${tiles}</div></section>`;
   }
   const finished = S.done >= 20;
   $('#home').innerHTML = `
@@ -502,6 +527,7 @@ function renderHome() {
   $('#hdbg').onclick = openDebug;
   $('#go').onclick = () => finished ? showEnd() : playPalier(next);
   $$('.tile:not(.locked)').forEach(t => t.onclick = () => playPalier(+t.dataset.n));
+  $$('.lesson:not(.locked)').forEach(b => b.onclick = async () => { await lessons(+b.dataset.c); });   // revoir la micro-leçon et les gammes
   show('home');
 }
 
@@ -534,7 +560,7 @@ function openDebug() {
   $('#dDay').onclick = () => { S.dayOffset++; save(); refresh(); };
   $('#dSnd').onclick = () => { S.sound = !S.sound; save(); refresh(); };
   $('#dSolid').onclick = () => { TONS.forEach(t => { S.cards[t.id] = { ok: 3, days: ['2000-01-01', today()], fragile: false, solid: true, consec: 0 }; }); save(); refresh(); };
-  $('#dMicro').onclick = () => { S.micro3 = false; save(); refresh(); };
+  $('#dMicro').onclick = () => { S.micro3 = false; S.lessons = {}; save(); refresh(); };
   $('#dEnd').onclick = () => showEnd();
   $('#dClose').onclick = closeSheet;
   let armed = false;
