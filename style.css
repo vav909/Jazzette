@@ -205,3 +205,53 @@ button.card:active{transform:scale(.985)}
 .wk.on.M{background:var(--maj)}.wk.on.m{background:var(--min)}
 .bk.on.M{background:#E0B000}.bk.on.m{background:#6D8FD8}
 .sheet.full .piano{margin:2px 0}
+
+/* ---------- Passage d'un chapitre à l'autre ---------- */
+.chs{display:flex;gap:6px;padding:14px 0 2px}
+.chs button{height:32px;padding:0 14px;border:2px solid var(--ink);border-radius:16px;background:none;font-size:13px;font-weight:600;color:var(--ink)}
+.chs button.on{background:var(--ink);color:#fff}
+.tiles.one{grid-template-columns:1fr}
+.tile.wide{width:100%;flex-direction:row;gap:10px;height:64px}
+.tile.wide b{font-size:18px;font-weight:600}
+.tile.wide small{font-size:13px}
+
+/* ---------- Chapitre 6 : leçons (plein écran, ≤ 700 de graisse) ---------- */
+.c6l{flex:1;display:flex;flex-direction:column;min-height:0}
+.c6bar{display:flex;align-items:center;gap:10px;height:44px;margin-left:-10px}
+.c6prog{flex:1;display:flex;gap:5px;margin-right:4px}
+.c6prog i{flex:1;height:3px;border-radius:2px;background:#E3E3DD}
+.c6prog i.on{background:var(--ink)}
+.c6body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.c6t{display:flex;flex-direction:column;gap:6px;align-items:center}
+.c6t .kk{font-size:13px;font-weight:600;color:var(--mute)}
+.c6t h2{margin:0;font-size:40px;font-weight:700;letter-spacing:-1.2px;line-height:1.05}
+.c6t h2.s30{font-size:30px}
+.c6t h2 .ic{width:32px;height:32px;vertical-align:-5px}
+.c6t p{margin:0;font-size:16px;line-height:1.45;max-width:300px}
+.c6fig{width:100%;max-width:342px}
+.c6s{display:block;width:100%;height:auto;overflow:visible}
+.c6s .clef path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.c6s .gl path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.c6s .ks{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.c6s text{font-family:Poppins,sans-serif;fill:var(--ink)}
+.c6s .t1{font-size:28px;font-weight:700;letter-spacing:-1px}
+.c6s .t2{font-size:13px;fill:var(--mute)}
+.c6s .dg{font-size:13px;font-weight:500;fill:var(--mute)}
+.c6s .dg.o{font-weight:700;fill:var(--ink)}
+.c6s .dg.x{fill:#B9B9B2}
+.c6two{display:flex;gap:12px;width:100%}
+.c6two .card{flex:1}
+.lpic{display:grid;place-items:center;width:24px;height:24px}
+.lpic svg{width:24px;height:24px}
+
+/* ---------- Chapitre 6 : jeux ---------- */
+.c6q{flex:1;justify-content:space-between;gap:12px}
+.c6p{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.c6qt{font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1.1;max-width:300px}
+.c6pr{width:100%;max-width:342px}
+.card.c6c{height:100px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;letter-spacing:-1px;color:var(--ink)}
+.card.c6c.big{height:140px}
+.card.c6c.sel{box-shadow:inset 0 0 0 2.5px var(--ink),var(--shadow)}
+.c6c .nm{font-weight:700}
+.c6play{width:96px;height:96px;border-radius:48px;border:0;background:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow)}
+.c6play:active{transform:scale(.97)}

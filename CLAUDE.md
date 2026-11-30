@@ -21,6 +21,13 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
   Déroulé : échauffement (dès le cycle 2), tuto (4 tours, sans erreur possible), solo (4 tours, 2 erreurs = écran « Tu peux le faire ! » avec perso bleu, puis on refait seulement les questions ratées).
 - Mémoire par famille d'armure (Do ☀ et La ☾ ensemble) : fragile après erreur, solide après 3 réussites du premier coup dont une un autre jour.
 
+## Chapitre 6 : Les accords (prototype, `ch6.js`)
+- Accueil avec sélecteur « Chapitre 5 / Chapitre 6 » (noir plein = chapitre affiché). Progression à part (`jazzette-ch6-v1`).
+- Notation anglo-saxonne (C D E F G A B) dans ce chapitre seulement. Tonique = note de la tonalité (cœur, 1er degré) ; fondamentale = « la maison » ; dominante = « la montagne » (5 pas) ; ☀ ou ☾ au milieu ; 7e = « la sensible » (nuage).
+- Pictos pleins sans forme colorée autour ; ☀ et ☾ = ceux du chapitre 5. Seule la note de la maison (ou la note demandée) a un contour noir. Couleurs : maison #DBBFEE, ☀ #FFDD55, ☾ #C3C3E6, montagne #B4E67E, nuage #FFBBD1. Clé de sol du chapitre 5. Jamais d'extra-gras (≤ 700).
+- 5 leçons plein écran (tonique, maison, montagne, ☀ ou ☾, 7e), 3 jeux (Trouve la montagne, Écoute l'accord, Les pictos), 4 paliers (le 4e mélange tout). 2 erreurs = « Tu peux le faire ! » puis on refait les ratées.
+- À faire : distinguer ☀/☾ autrement qu'à l'oreille (demi-tons ?), F7 / « doux ou tendu », lecture FM7 / F7 / Fm7 en pictos (Duo), accord posé hors tonique.
+
 ## À faire ensuite
 Bilan « cercle muet » (fin des cycles 3 et 5), alias Fa♯/Sol♭, chapitres suivants (le II-V-I).
 

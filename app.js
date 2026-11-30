@@ -500,8 +500,10 @@ function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id ===
 function openSheet(html, full = false) { const s = $('#sheet'); s.className = 'sheet' + (full ? ' full' : ''); s.innerHTML = `<div class="panel">${html}</div>`; s.hidden = false; }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; $('#sheet').className = 'sheet'; }
 
+const chap = () => { try { return localStorage.getItem('jazzette-ch') === '6' ? 6 : 5; } catch (e) { return 5; } };   // chapitre affiché (5 ou 6)
 function renderHome() {
   token++; closeSheet(); run = null;
+  if (chap() === 6 && typeof renderHome6 === 'function') return renderHome6();
   const next = Math.min(S.done + 1, 20), kc = Math.ceil(next / 4), known = knownAt(kc);
   const strip = TONS.map(t => {
     const c = S.cards[t.id] || {}, cls = c.solid ? 'solid' : c.fragile ? 'fragile' : '';
@@ -519,8 +521,8 @@ function renderHome() {
     path += `<section><div class="cyc-h"><span>Cycle ${c}</span><span>${c === 1 ? '' : '+ ' + ADD[c - 1].map(f => BY[f].n + 'M').join(' ')}</span></div>${lrow}<div class="tiles">${tiles}</div></section>`;
   }
   const finished = S.done >= 20;
-  $('#home').innerHTML = `
-    <div class="top"><div><div class="kicker">Chapitre 5</div><h1>Les tonalités</h1></div><button class="ico" id="hdbg" aria-label="Menu debug">${ICON.tune}</button></div>
+  $('#home').innerHTML = `${typeof chSwitch === 'function' ? chSwitch(5) : ''}
+    <div class="top"><div><h1>Les tonalités</h1></div><button class="ico" id="hdbg" aria-label="Menu debug">${ICON.tune}</button></div>
     <div class="strip">${strip}</div>
     <div class="path">${path}</div>
     <div class="cta"><button class="primary" id="go">${finished ? 'Récompense' : 'Palier ' + next}${ICON.arrow}</button></div>`;
