@@ -8,7 +8,7 @@ Projet indépendant de Loops (autre dépôt). Fichiers statiques sans build : `i
 - Web app mobile-first (390 px), sans backend, progression en `localStorage`. Stack simple, sans dépendance.
 - Apprentissage « tables de multiplication » : courtes séries, répétition. Pas d'écoute d'accords : on joue à l'œil (seule exception : l'écoute du palier 0).
 - Design (direction graphique d'Eva, nov. 2026) : noir et blanc rétro (esprit jazz), Poppins partout, on joue sur les graisses (400 à 800 ; noms de tonalités en 800, interligne -1px). Fond `#FAFAF7`, texte `#2B2B33`.
-  Cartes blanches, sans filet, ombre portée légère ; filet noir 2,5px uniquement quand on clique/sélectionne. ☀ `#AC8F00` et ☾ `#9090C3` en SVG à plat, centrés en hauteur, tout à droite de la carte. Toutes les cartes d'un même jeu ont le même format (Duo : 8 cartes de 76px).
+  Cartes blanches, sans filet, ombre portée légère ; filet noir 2,5px uniquement quand on clique/sélectionne. ☀ `#FFDD55` et ☾ `#9090C3` en SVG à plat, centrés en hauteur, tout à droite de la carte. Toutes les cartes d'un même jeu ont le même format (Duo : 8 cartes de 76px).
   Jeux : nom du jeu en haut à gauche ; l'énoncé est sur fond neutre sans cerclage ; seules les cartes cliquables (réponses) sont blanches avec ombre ; l'ensemble est ferré en bas de l'écran. Clé de sol toute en arrondi.
   Icône de l'appli : fond noir, graphisme blanc et bleu vif ; la note sur la portée est un J écrit comme une croche. Leçons et félicitations en plein écran, centrées en hauteur, avec un petit perso noir en SVG. Bleu `#1F4FE0` en 2e couleur pour les illustrations (félicitations, perte, entre les séries). Bonne réponse `#CDEBD3`, erreur `#F7D0D0`.
 - Pictos (☀ ☾, boutons) toujours en SVG, jamais en symbole texte (emoji sur Android).
