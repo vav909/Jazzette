@@ -45,7 +45,9 @@ function fig6(o) {
   s += `<g class="clef" transform="translate(0 24.8) scale(2.1)"><path d="${CLEF}"/></g>`;
   for (let i = 0; i < -k.sig; i++) { const fx = 50 + i * 10, fy = Y6(FLD[i]) + 1; s += `<g transform="translate(${fx} ${fy}) scale(.85) translate(${-fx} ${-fy})">${flat(fx, fy)}</g>`; }
   if (k.sig > 0) s += `<g transform="translate(56 44) scale(1.6) translate(-56 -44)">${sharp(56, 44)}</g>`;
-  const note = (n, x, outline) => {
+  const order = o.order || degs, semiOf = n => n === 1 ? 0 : n === 3 ? (third === 'moon' ? 3 : 4) : n === 5 ? 7 : (low ? 10 : 11);
+  const note = (n, x, outline) => { const g = noteG(n, x, outline); return o.anim ? `<g class="stp" data-s="${semiOf(n)}" style="animation-delay:${(order.indexOf(n) * (o.step || .4)).toFixed(2)}s">${g}</g>` : g; };
+  const noteG = (n, x, outline) => {
     const d = k.d + n - 1, y = Y6(d);
     let r = d >= 12 ? `<path stroke="#CFCEC7" stroke-width="1.2" d="M${x - 17} ${y}H${x + 17}"/>` : '';
     if (d <= 0) r += `<path stroke="#CFCEC7" stroke-width="1.2" d="M${x - 17} ${y}H${x + 17}"/>`;
@@ -99,6 +101,17 @@ async function playChord6(k, mode, seventh) {   // arpège puis accord : fondame
   return offs.length * 300 + 250 + 1800;
 }
 let demoTok = 0;
+// notes qui se dessinent une à une : chaque note sonne quand elle apparaît et reste allumée ; puis l'accord entier
+async function drawSound6(el, k, after = true) {
+  const tok = ++demoTok, alive = () => tok === demoTok && document.body.contains(el);
+  if (!(await audio6())) return;
+  const items = $$('g.stp[data-s]', el); if (!items.length) return;
+  const dl = e => parseFloat(e.style.animationDelay), end = Math.max(...items.map(dl)) + .5, t0 = actx.currentTime + .05;
+  items.forEach(e => playNote(midiHz(60 + k.semi + (+e.dataset.s)), t0 + dl(e), end - dl(e) + .3, .8));
+  if (!after) return;
+  await sleep(end * 1000 + 600); if (!alive()) return;
+  playOffs6(k, items.map(e => +e.dataset.s));
+}
 async function playOffs6(k, offs) {   // les notes de l'accord en arpège rapide, puis ensemble ; renvoie la durée (ms)
   if (!(await audio6())) return 0;
   const t0 = actx.currentTime + .05;
@@ -215,7 +228,8 @@ function q6(g) {
   const k = pick(KEYS6);
   if (g === 'peak') {
     const right = nm6(k, k.d + 4), others = shuffle([1, 2, 3, 5, 6]).slice(0, 3).map(i => nm6(k, k.d + i));
-    return { g, k, q: `La maison est ${nm6(k, k.d)}.<br>Où est la montagne ?`, prompt: fig6({ k, degs: [1], outline: 1, pictos: false }),
+    return { g, k, q: `La maison est ${nm6(k, k.d)}.<br>Où est la montagne ?`, prompt: fig6({ k, degs: [1], outline: 1, pictos: false, anim: 1 }), draw: 1, drawAfter: false,
+      reveal: () => fig6({ k, degs: [1, 5], outline: 5, pictos: false, anim: 1 }), revealMs: 2000,
       opts: shuffle([{ html: `<span class="nm">${right}</span>`, right: true }, ...others.map(n => ({ html: `<span class="nm">${n}</span>` }))]),
       err: `5 pas : ${[0, 1, 2, 3, 4].map(i => nm6(k, k.d + i)).join(' ')}.<br>La montagne est ${right}.` };
   }
@@ -223,12 +237,14 @@ function q6(g) {
     const mode = pick(['sun', 'moon']);
     return { g, k, mode, q: 'Écoute l’accord.<br>Quelle couleur ?', prompt: PLAYBTN, big: true,
       opts: ['sun', 'moon'].map(m => ({ html: picHtml(m, 46), right: m === mode })),
+      reveal: () => fig6({ k, third: mode, degs: [1, 3, 5], stacked: true, stackOnly: true, pictos: false, h: 126, anim: 1 }), revealMs: 2900,
       err: sym(`C’était ${mode === 'sun' ? '☀' : '☾'}. ${mode === 'sun' ? 'Clair.' : 'Sombre.'}`) };
   }
   if (g === 'dir') {
     const up = Math.random() < .5, to = up ? 'mount' : 'house';
     return { g, k, q: 'Écoute.<br>Où va-t-on ?', prompt: PLAYBTN, big: true, snd: () => seq6(k, up ? [0, 7] : [7, 0]),
       opts: shuffle(['mount', 'house'].map(r => ({ html: picHtml(r, 50), right: r === to }))),
+      reveal: () => fig6({ k, degs: [1, 5], order: up ? [1, 5] : [5, 1], pictos: false, anim: 1, step: .6 }), revealMs: 2400,
       err: up ? 'On monte vers la montagne.' : 'On rentre à la maison.' };
   }
   if (g === 'cloud') {
@@ -236,12 +252,14 @@ function q6(g) {
     const play = async () => { await playChord6(k, third, first); await sleep(2600); await playChord6(k, third, !first); };
     return { g, k, q: 'Écoute les deux.<br>Où est le nuage ?', prompt: PLAYBTN, big: true, snd: play,
       opts: [1, 2].map(i => ({ html: `<span class="nm">${i}</span>`, right: (i === 1) === first })),
+      reveal: () => fig6({ k, third, degs: [1, 3, 5, 7], stacked: true, stackOnly: true, pictos: false, h: 126, anim: 1 }), revealMs: 3200,
       err: `Le nuage est dans le ${first ? 1 : 2}.` };
   }
   if (g === 'tense') {
     const low = Math.random() < .5;
     return { g, k, q: 'Écoute.<br>Doux ou tendu ?', prompt: PLAYBTN, big: true, snd: () => playChord6(k, 'sun', low ? 'low' : true),
       opts: [{ html: '<span class="nm">Doux</span>', right: !low }, { html: '<span class="nm">Tendu</span>', right: low }],
+      reveal: () => fig6({ k, degs: [1, 3, 5, 7], stacked: true, stackOnly: true, pictos: false, h: 126, anim: 1, low }), revealMs: 3200,
       err: low ? `Le nuage est un demi-pas plus bas (${lowName(k)}) : tendu.` : `Le nuage est collé à la maison (${nm6(k, k.d + 6)}) : doux.` };
   }
   if (g === 'points') { const b = q6('build'); b.g = 'points'; b.build = false; b.points = true; b.q = `Pose<br>${b.q.split('<br>')[1]}`; return b; }
@@ -264,7 +282,7 @@ function q6(g) {
       err: `${acc(name)} : ${want.map(r => ({ house: 'maison', sun: '☀', moon: '☾', mount: 'montagne', cloud: cl === 2 ? 'nuage plus bas' : 'nuage' })[r]).join(', ')}.` };
   }
   const n = pick([1, 3, 5, 7]), roles = { 1: 'house', 3: 'sun', 5: 'mount', 7: 'cloud' }, names = { 1: 'la maison', 3: 'la tierce', 5: 'la montagne', 7: 'la 7e' };
-  return { g, k, q: 'Quelle est la note<br>entourée ?', prompt: fig6({ k, degs: [1, 3, 5, 7], white: true, outline: n }),
+  return { g, k, q: 'Quelle est la note<br>entourée ?', prompt: fig6({ k, degs: [1, 3, 5, 7], white: true, outline: n, anim: 1, step: .35 }), draw: 1,
     opts: shuffle(Object.entries(roles).map(([m, r]) => ({ html: picHtml(r, 50), right: +m === n }))),
     err: `${nm6(k, k.d + n - 1)} : ${names[n]}.` };
 }
@@ -280,12 +298,14 @@ async function ask6(q) {
   st.append(wrap);
   const snd = q.snd || (q.g === 'listen' ? () => playChord6(q.k, q.mode) : null);
   if (snd) { $('#c6play').onclick = snd; sleep(350).then(snd); }
+  const box0 = $('.c6pr', wrap), reveal = () => { if (!q.reveal) return; box0.innerHTML = q.reveal(); drawSound6(box0, q.k, q.drawAfter !== false); };
+  if (q.draw) drawSound6(box0, q.k, q.drawAfter !== false);
   const el = await tapAny(O);
   wrap.classList.add('lock');
   if (q.after) q.after();
-  if (el.dataset.right === '1') { el.classList.add('good'); chime(); st.classList.add('flash'); await sleep(750); return { ok: true }; }
+  if (el.dataset.right === '1') { el.classList.add('good'); chime(); st.classList.add('flash'); reveal(); await sleep(q.reveal ? q.revealMs : 750); return { ok: true }; }
   el.classList.add('bad'); O.filter(e => e.dataset.right === '1').forEach(e => e.classList.add('good'));
-  setMsg(acc(sym(q.err)), 'err'); await skippable(3000);
+  setMsg(acc(sym(q.err)), 'err'); reveal(); await skippable(q.reveal ? Math.max(3000, q.revealMs + 600) : 3000);
   return { ok: false };
 }
 
