@@ -36,3 +36,4 @@ Bilan « cercle muet » (fin des cycles 3 et 5), alias Fa♯/Sol♭, chapitres s
 - Ne jamais committer de clés ni de jetons.
 
 - Chapitre 6, palier « Sur les points » : on pose l'accord sur la ligne de demi-pas (tierce, montagne, nuage) ; en G le nuage doux F♯ = le ♯ de la clé. Prototype limité aux tonalités F, C, G ; à étendre (D, A, bémols) pour l'armure complète.
+- Chapitre 6, palier « Les ♭ » : le nuage tendu (7e un demi-pas plus bas) est le dernier ♭ de la tonalité où l'accord veut aller (C7 → F, F7 → B♭, B♭7 → E♭). Leçon « Où il veut aller », jeux « Où il va » et « Pose les points » en ♭. Tonalités B♭ (2 ♭) et E♭ (3 ♭) ajoutées pour ça (`KB`).
