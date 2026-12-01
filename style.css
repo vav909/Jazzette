@@ -275,3 +275,5 @@ button.card:active{transform:scale(.985)}
 .c6dots .pt i.b{width:18px;height:18px}.c6dots .pt i.h{width:10px;height:10px}
 .c6dots .pt.no i{background:#F2B1B1}
 .msg .fl{padding:0!important;background:none!important;border:0!important;border-radius:0!important;animation:none!important;font-size:.75em}
+
+.c6fig.wait .stp{animation-play-state:paused}
