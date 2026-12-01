@@ -6,7 +6,11 @@
 const LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 // d = rang diatonique de la tonique (C4 = 0), sig = armure (−1 : B♭, +1 : F♯), semi = demi-tons au-dessus de C
 const KEYS6 = [{ t: 'F', d: 3, sig: -1, semi: 5 }, { t: 'C', d: 0, sig: 0, semi: 0 }, { t: 'G', d: 4, sig: 1, semi: 7 }];
-const nm6 = (k, d) => { const L = LET[((d % 7) + 7) % 7]; return L + (k.sig < 0 && L === 'B' ? '♭' : k.sig > 0 && L === 'F' ? '♯' : ''); };
+const FLORD = ['B', 'E', 'A', 'D', 'G', 'C', 'F'], SHORD = ['F', 'C', 'G', 'D', 'A', 'E', 'B'], FLD = [6, 9, 5, 8, 4, 7, 3];   // ordre des ♭ et des ♯ ; rang diatonique de chaque ♭ à la clé
+const nm6 = (k, d) => { const L = LET[((d % 7) + 7) % 7]; return L + (k.sig < 0 && FLORD.slice(0, -k.sig).includes(L) ? '♭' : k.sig > 0 && SHORD.slice(0, k.sig).includes(L) ? '♯' : ''); };
+// tonalités à ♭ pour les accords tendus : B♭ (2 ♭), E♭ (3 ♭)
+const KB = { Bb: { t: 'B♭', d: 6, sig: -2, semi: 10 }, Eb: { t: 'E♭', d: 2, sig: -3, semi: 3 } };
+const KFLAT = [{ k: KEYS6[1], dest: 'F', up: 'G', dk: KEYS6[0] }, { k: KEYS6[0], dest: 'B♭', up: 'C', dk: KB.Bb }, { k: KB.Bb, dest: 'E♭', up: 'F', dk: KB.Eb }];
 const nat = (x, y) => `<g class="gl"><path d="M${x - 3} ${y - 11}V${y + 5}M${x + 3} ${y - 5}V${y + 11}" stroke-width="1.4"/><path d="M${x - 3} ${y - 3}L${x + 3} ${y - 5}M${x - 3} ${y + 5}L${x + 3} ${y + 3}" stroke-width="2.4" stroke-linecap="butt"/></g>`;
 const lowName = k => k.sig > 0 ? nm6(k, k.d + 6).replace('♯', '') : nm6(k, k.d + 6) + '♭';
 const acc = t => String(t).replace(/[♭♯]/g, m => `<span class="fl">${m}</span>`);   // ♭ ♯ écrits plus petits
@@ -39,11 +43,12 @@ function fig6(o) {
   let s = `<svg class="c6s" viewBox="0 24 342 ${H}" role="img" aria-label="Portée en ${k.t}M">`;
   s += `<path stroke="#CFCEC7" stroke-width="1.2" d="M0 44H342M0 60H342M0 76H342M0 92H342M0 108H342"/>`;
   s += `<g class="clef" transform="translate(0 24.8) scale(2.1)"><path d="${CLEF}"/></g>`;
-  if (k.sig < 0) s += `<g transform="translate(56 80) scale(.8) translate(-56 -80)"><path class="ks" d="M56 56V80M56 80C66 76 70 69 66 64C63 60 58 62 56 68"/></g>`;
+  for (let i = 0; i < -k.sig; i++) { const fx = 50 + i * 10, fy = Y6(FLD[i]) + 1; s += `<g transform="translate(${fx} ${fy}) scale(.85) translate(${-fx} ${-fy})">${flat(fx, fy)}</g>`; }
   if (k.sig > 0) s += `<g transform="translate(56 44) scale(1.6) translate(-56 -44)">${sharp(56, 44)}</g>`;
   const note = (n, x, outline) => {
     const d = k.d + n - 1, y = Y6(d);
-    let r = d <= 0 ? `<path stroke="#CFCEC7" stroke-width="1.2" d="M${x - 17} ${y}H${x + 17}"/>` : '';
+    let r = d >= 12 ? `<path stroke="#CFCEC7" stroke-width="1.2" d="M${x - 17} ${y}H${x + 17}"/>` : '';
+    if (d <= 0) r += `<path stroke="#CFCEC7" stroke-width="1.2" d="M${x - 17} ${y}H${x + 17}"/>`;
     if (n === 3 && third === 'moon') r += flat(x - 19, y + 1);
     if (n === 7 && low) r += k.sig > 0 ? nat(x - 19, y) : flat(x - 19, y + 1);
     return r + `<ellipse cx="${x}" cy="${y}" rx="10.5" ry="7.6" fill="${o.white ? '#fff' : col(n)}"${outline ? ` stroke="${INK6}" stroke-width="2.6"` : o.white ? ' stroke="#B9B9B2" stroke-width="1.4"' : ' stroke="none"'}/>`;
@@ -122,6 +127,8 @@ const LES6 = [
     fig: (k, t, low) => fig6({ k, degs: [1, 3, 5, 7], stacked: true, outline: 1, dots: 1, labels: 1, low }) },
   { k: 'Les points', title: () => 'Pose les points', kick: 'Sur la ligne', sub: 'Chaque point est un demi-pas.<br>On pose la ☀ ou ☾,<br>la montagne, le nuage.', tl: 'Les points', ts: 'poser', icon: 'house', key: 2,
     fig: k => fig6({ k, degs: [1, 3, 5, 7], stacked: true, outline: 1, dots: 1 }) },
+  { k: 'Où il va', title: () => 'Où il veut aller', kick: 'Pour les ♭', sub: 'F7 est tendu : il veut partir.<br>Il arrive chez B♭.<br>Son E♭ devient un ♭ de la clé.', tl: 'Où il va', ts: 'les ♭', icon: 'cloud', res: true, key: 0,
+    fig: (k, t, to) => to ? fig6({ k: KB.Bb, degs: [1, 3, 5], stacked: true, outline: 1, dots: 1, labels: 1, h: 226 }) : fig6({ k, degs: [1, 3, 5, 7], stacked: true, outline: 1, dots: 1, labels: 1, low: true }) },
 ];
 const DOWN = `<svg class="dn" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="${INK6}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ARROW = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="${INK6}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -140,6 +147,7 @@ function lesson6(i) {   // une leçon plein écran ; renvoie 'next' ou 'quit'
         <div class="c6fig" id="c6fig">${L.fig(k, 'sun')}</div>
         ${L.listen ? `<div class="c6two">${L.listen.map((b, j) => `<button class="card c6c" data-lis="${j}">${b.html()}</button>`).join('')}</div>` : ''}
         ${L.dt ? `<div class="c6two"><button class="card c6c sel" id="d-0"><span class="nm">Doux</span></button><button class="card c6c" id="d-1"><span class="nm">Tendu</span></button></div>` : ''}
+        ${L.res ? `<div class="c6two"><button class="card c6c sel" id="r-0"><span class="nm">F7</span></button><button class="card c6c" id="r-1"><span class="nm">${acc('B♭M')}</span></button></div>` : ''}
         ${L.pick ? `<div class="c6two"><button class="card c6c sel" id="p-sun">${picHtml('sun', 40)}</button><button class="card c6c" id="p-moon">${picHtml('moon', 40)}</button></div>` : ''}
       </div>
       <button class="primary" id="c6n">${i === LES6.length - 1 ? 'OK' : 'Suivant'}</button></div>`, true);
@@ -151,8 +159,15 @@ function lesson6(i) {   // une leçon plein écran ; renvoie 'next' ou 'quit'
         $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1); playChord6(k, 'sun', j === 1 ? 'low' : true);
       };
     });
+    if (L.res) [0, 1].forEach(j => {
+      $('#r-' + j).onclick = () => {
+        $('#r-0').classList.toggle('sel', j === 0); $('#r-1').classList.toggle('sel', j === 1);
+        $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1); playChord6(k, 'sun', 'low');
+        if (j === 1) setTimeout(() => playChord6(KB.Bb, 'sun'), 2300);
+      };
+    });
     if (L.listen) $$('[data-lis]').forEach(b => b.onclick = () => L.listen[+b.dataset.lis].snd(k));
-    if (L.fig(k, 'sun').includes('stp') && !L.pick && !L.dt) playSteps6($('#c6fig'), k);
+    if (L.fig(k, 'sun').includes('stp') && !L.pick && !L.dt && !L.res) playSteps6($('#c6fig'), k);
     if (L.pick) ['sun', 'moon'].forEach(m => {
       $('#p-' + m).onclick = () => {
         $('#p-sun').classList.toggle('sel', m === 'sun'); $('#p-moon').classList.toggle('sel', m === 'moon');
@@ -172,6 +187,7 @@ const G6 = {
   cloud: { titre: 'Le nuage', fin: 'Tu entends la 7e !' },
   tense: { titre: 'Doux ou tendu', fin: 'Tu entends la différence !' },
   points: { titre: 'Pose les points', fin: 'Tu poses l’accord sur les points !' },
+  where: { titre: 'Où il va', fin: 'Tu entends où il veut aller !' },
   build: { titre: 'Construis l’accord', fin: 'Tu sais construire un accord !' },
 };
 const PLAYBTN = `<button class="c6play" id="c6play" aria-label="Écouter"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#FAFAF7"/></svg></button>`;
@@ -209,6 +225,17 @@ function q6(g) {
       err: low ? `Le nuage est un demi-pas plus bas (${lowName(k)}) : tendu.` : `Le nuage est collé à la maison (${nm6(k, k.d + 6)}) : doux.` };
   }
   if (g === 'points') { const b = q6('build'); b.g = 'points'; b.build = false; b.points = true; b.q = `Pose<br>${b.q.split('<br>')[1]}`; return b; }
+  if (g === 'where') {
+    const F = pick(KFLAT);
+    return { g, k: F.k, q: 'Écoute.<br>Où veut-il aller ?', prompt: PLAYBTN, big: true, snd: () => playChord6(F.k, 'sun', 'low'),
+      opts: shuffle([{ html: `<span class="nm">${F.dest}</span>`, right: true }, { html: `<span class="nm">${F.up}</span>` }]),
+      after: () => { playChord6(F.k, 'sun', 'low'); setTimeout(() => playChord6(F.dk, 'sun'), 2600); },
+      err: `${lowName(F.k)} est le dernier ♭ de ${F.dest}.` };
+  }
+  if (g === 'pointsb') {
+    const F = pick(KFLAT), name = nm6(F.k, F.k.d) + '7';
+    return { g: 'points', k: F.k, third: 'sun', cl: 2, points: true, dest: F.dest, q: `Pose<br>${name}` };
+  }
   if (g === 'build') {
     const third = pick(['sun', 'moon']), cl = third === 'sun' ? pick([0, 1, 2]) : 0;   // cl : 0 sans nuage, 1 nuage doux (M7), 2 nuage tendu (7)
     const name = nm6(k, k.d) + (third === 'moon' ? 'm' : cl === 2 ? '' : 'M') + (cl ? '7' : '');
@@ -235,6 +262,7 @@ async function ask6(q) {
   if (snd) { $('#c6play').onclick = snd; sleep(350).then(snd); }
   const el = await tapAny(O);
   wrap.classList.add('lock');
+  if (q.after) q.after();
   if (el.dataset.right === '1') { el.classList.add('good'); chime(); st.classList.add('flash'); await sleep(750); return { ok: true }; }
   el.classList.add('bad'); O.filter(e => e.dataset.right === '1').forEach(e => e.classList.add('good'));
   setMsg(acc(sym(q.err)), 'err'); await skippable(3000);
@@ -267,7 +295,7 @@ async function askPoints6(q) {   // on pose l'accord sur la ligne de points : ch
     } else { bad = true; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 500); }
   }));
   wrap.classList.add('lock');
-  const msg = names.join(' ') + (q.cl === 1 && k.sig > 0 ? `.<br>${nm6(k, k.d + 6)} : le ♯ de la clé !` : '');
+  const msg = names.join(' ') + (q.dest ? `.<br>${lowName(k)} : le dernier ♭ de ${q.dest} !` : '') + (q.cl === 1 && k.sig > 0 ? `.<br>${nm6(k, k.d + 6)} : le ♯ de la clé !` : '');
   playChord6(k, q.third, q.cl === 2 ? 'low' : q.cl === 1);
   if (!bad) { chime(); st.classList.add('flash'); setMsg(acc(msg)); await sleep(2200); return { ok: true }; }
   setMsg(acc(msg), 'err'); await skippable(3500);
@@ -314,6 +342,7 @@ const PAL6 = [
   { lessons: [5, 6], games: ['picto', 'cloud'], n: 6, nom: 'Pictos' },
   { lessons: [7, 8], games: ['tense'], n: 6, nom: 'Tendu' },
   { lessons: [9], games: ['points'], n: 4, nom: 'Points' },
+  { lessons: [10], games: ['where', 'pointsb'], n: 6, nom: 'Bémols' },
   { lessons: [], games: ['peak', 'dir', 'listen', 'picto', 'cloud', 'tense'], n: 10, nom: 'Mélange', fin: 'Tu lis et tu entends tout !' },
   { lessons: [], games: ['build'], n: 4, nom: 'Construis', fin: 'Tu sais construire un accord !' },
 ];
@@ -383,7 +412,7 @@ function renderHome6() {
   const finished = S6.done >= PAL6.length;
   $('#home').innerHTML = `${chSwitch(6)}
     <div class="top"><div><h1>Les accords</h1></div><button class="ico" id="hdbg" aria-label="Menu debug">${ICON.tune}</button></div>
-    <div class="path">${sec('La maison et la montagne', [0, 1, 2, 3], 1)}${sec('Au milieu', [4], 2)}${sec('Tout en haut', [5, 6], 3)}${sec('Doux ou tendu', [7, 8], 4)}${sec('Sur les points', [9], 5)}${sec('Tout ensemble', [], 6)}${sec('Construis', [], 7)}</div>
+    <div class="path">${sec('La maison et la montagne', [0, 1, 2, 3], 1)}${sec('Au milieu', [4], 2)}${sec('Tout en haut', [5, 6], 3)}${sec('Doux ou tendu', [7, 8], 4)}${sec('Sur les points', [9], 5)}${sec('Les ♭', [10], 6)}${sec('Tout ensemble', [], 7)}${sec('Construis', [], 8)}</div>
     <div class="cta"><button class="primary" id="go">${finished ? 'Récompense' : 'Palier ' + next}${ICON.arrow}</button></div>`;
   $('#hdbg').onclick = openDebug6;
   $('#go').onclick = () => finished ? showEnd6() : playPalier6(next);

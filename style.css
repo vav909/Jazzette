@@ -260,7 +260,7 @@ button.card:active{transform:scale(.985)}
 .c6s .stp{animation:stp .3s both}
 @keyframes stp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .c6s circle.stp,.c6s text.stp{transform-box:fill-box;transform-origin:center}
-.fl{font-size:.6em;font-weight:500;display:inline-block;margin-left:1px;vertical-align:.18em}
+.fl{font-size:.75em;font-weight:500;display:inline-block;margin-left:1px;vertical-align:.18em}
 .lrow{display:flex;align-items:center;justify-content:center;gap:4px}
 .card.c6c.okc{background:var(--ink);color:#FAFAF7;font-size:22px}
 .card.c6c.okc.good{background:#CDEBD3;color:var(--ink)}
@@ -274,4 +274,4 @@ button.card:active{transform:scale(.985)}
 .c6dots .pt i{display:block;border-radius:50%;background:#D9D8D2}
 .c6dots .pt i.b{width:18px;height:18px}.c6dots .pt i.h{width:10px;height:10px}
 .c6dots .pt.no i{background:#F2B1B1}
-.msg .fl{padding:0!important;background:none!important;border:0!important;border-radius:0!important;animation:none!important;font-size:.6em}
+.msg .fl{padding:0!important;background:none!important;border:0!important;border-radius:0!important;animation:none!important;font-size:.75em}
