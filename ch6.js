@@ -99,12 +99,12 @@ async function playChord6(k, mode, seventh) {   // arpège puis accord : fondame
   return offs.length * 300 + 250 + 1800;
 }
 let demoTok = 0;
-async function playOffs6(k, offs) {   // les notes de l'accord en arpège, puis ensemble ; renvoie la durée (ms)
+async function playOffs6(k, offs) {   // les notes de l'accord en arpège rapide, puis ensemble ; renvoie la durée (ms)
   if (!(await audio6())) return 0;
   const t0 = actx.currentTime + .05;
-  offs.forEach((o, i) => playNote(midiHz(60 + k.semi + o), t0 + i * .3, 1.0));
-  offs.forEach(o => playNote(midiHz(60 + k.semi + o), t0 + offs.length * .3 + .25, 1.8));
-  return offs.length * 300 + 250 + 1800;
+  offs.forEach((o, i) => playNote(midiHz(60 + k.semi + o), t0 + i * .13, .7));
+  offs.forEach(o => playNote(midiHz(60 + k.semi + o), t0 + offs.length * .13 + .1, 1.1));
+  return offs.length * 130 + 100 + 700;
 }
 // 1) l'accord entier, 2) le découpage : un petit son par pas ; chaque note de l'accord reste allumée quand son rond arrive, 3) l'accord entier
 async function demo6(el, k) {
@@ -112,7 +112,7 @@ async function demo6(el, k) {
   const offs = $$('circle[data-c]', el).map(e => +e.dataset.s);
   el.classList.add('wait');
   if (!offs.length || !(await audio6())) { el.classList.remove('wait'); return; }
-  await sleep(await playOffs6(k, offs) + 200); if (!alive()) return;
+  await sleep(await playOffs6(k, offs)); if (!alive()) return;
   el.classList.remove('wait');
   const dots = $$('circle.stp', el), end = Math.max(...dots.map(e => parseFloat(e.style.animationDelay))) + .6, t0 = actx.currentTime + .05;
   dots.forEach(e => {
