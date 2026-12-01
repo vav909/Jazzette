@@ -266,3 +266,12 @@ button.card:active{transform:scale(.985)}
 .card.c6c.okc.good{background:#CDEBD3;color:var(--ink)}
 .card.c6c.okc.bad{background:#F7D0D0;color:var(--ink)}
 .c6c .dn{margin-left:2px}
+
+.c6next{display:flex;gap:10px;align-items:center;justify-content:center;min-height:44px}
+.c6next .dim{opacity:.3}
+.c6dots{display:flex;width:100%;padding-bottom:6px}
+.c6dots .pt{flex:1;height:64px;border:0;background:none;display:grid;place-items:center;padding:0}
+.c6dots .pt i{display:block;border-radius:50%;background:#D9D8D2}
+.c6dots .pt i.b{width:18px;height:18px}.c6dots .pt i.h{width:10px;height:10px}
+.c6dots .pt.no i{background:#F2B1B1}
+.msg .fl{padding:0!important;background:none!important;border:0!important;border-radius:0!important;animation:none!important;font-size:.6em}

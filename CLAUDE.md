@@ -34,3 +34,5 @@ Bilan « cercle muet » (fin des cycles 3 et 5), alias Fa♯/Sol♭, chapitres s
 ## Règles
 - Réponses et textes de l'interface en français.
 - Ne jamais committer de clés ni de jetons.
+
+- Chapitre 6, palier « Sur les points » : on pose l'accord sur la ligne de demi-pas (tierce, montagne, nuage) ; en G le nuage doux F♯ = le ♯ de la clé. Prototype limité aux tonalités F, C, G ; à étendre (D, A, bémols) pour l'armure complète.
