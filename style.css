@@ -265,3 +265,4 @@ button.card:active{transform:scale(.985)}
 .card.c6c.okc{background:var(--ink);color:#FAFAF7;font-size:22px}
 .card.c6c.okc.good{background:#CDEBD3;color:var(--ink)}
 .card.c6c.okc.bad{background:#F7D0D0;color:var(--ink)}
+.c6c .dn{margin-left:2px}
