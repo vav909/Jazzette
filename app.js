@@ -381,10 +381,10 @@ function pianoHTML(lo = 60, hi = 84) {
   }
   return s + '</div>';
 }
-function playNote(f, t, d) {
+function playNote(f, t, d, v = 1) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = 'triangle'; o.frequency.value = f;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18 * v, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + d);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05);
 }
 function listen(f) {   // la même gamme posée sur la ☀ puis sur sa ☾ relative

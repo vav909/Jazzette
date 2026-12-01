@@ -71,9 +71,9 @@ function fig6(o) {
     const st = i => `class="stp" data-s="${i}" style="animation-delay:${(idx++ * .32).toFixed(2)}s"`;
     for (let d = 1; d <= up; d++) {
       const sm = WHOLE[d - 1];
-      if (o.dots) s += `<circle ${st(sm)} cx="${X6(d)}" cy="202" r="${mark[d] ? 7 : 5}" fill="${mark[d] || '#D9D8D2'}"/>`;
+      if (o.dots) s += `<circle ${st(sm)}${mark[d] ? ' data-c="1"' : ''} cx="${X6(d)}" cy="202" r="${mark[d] ? 7 : 5}" fill="${mark[d] || '#D9D8D2'}"/>`;
       if (o.labels) s += `<text class="dg${d % 2 ? ' o' : ''} stp" data-s="${sm}" style="animation-delay:${((idx - 1) * .32).toFixed(2)}s" x="${X6(d)}" y="238" text-anchor="middle">${d}</text>`;
-      if (o.dots && d < up && WHOLE[d] - sm === 2) s += `<circle ${st(sm + 1)} cx="${X6(d + .5)}" cy="202" r="${mark[d + .5] ? 7 : 3}" fill="${mark[d + .5] || '#D9D8D2'}"/>`;
+      if (o.dots && d < up && WHOLE[d] - sm === 2) s += `<circle ${st(sm + 1)}${mark[d + .5] ? ' data-c="1"' : ''} cx="${X6(d + .5)}" cy="202" r="${mark[d + .5] ? 7 : 3}" fill="${mark[d + .5] || '#D9D8D2'}"/>`;
     }
     if (o.ghost) s += `<circle cx="${X6(8)}" cy="202" r="5" fill="none" stroke="#B9B9B2" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>` + (o.labels ? `<text x="${X6(8)}" y="238" text-anchor="middle" class="dg x">8</text>` : '');
   }
@@ -96,11 +96,31 @@ async function playChord6(k, mode, seventh) {   // arpège puis accord : fondame
   const offs = [0, mode === 'moon' ? 3 : 4, 7].concat(seventh === 'low' ? [10] : seventh ? [11] : []), t0 = actx.currentTime + .05;
   offs.forEach((o, i) => playNote(midiHz(60 + k.semi + o), t0 + i * .3, 1.0));
   offs.forEach(o => playNote(midiHz(60 + k.semi + o), t0 + offs.length * .3 + .25, 1.8));
+  return offs.length * 300 + 250 + 1800;
 }
-async function playSteps6(el, k) {   // un petit son par pas, quand les pas apparaissent
-  if (!(await audio6())) return;
+let demoTok = 0;
+async function playOffs6(k, offs) {   // les notes de l'accord en arpège rapide, puis ensemble ; renvoie la durée (ms)
+  if (!(await audio6())) return 0;
   const t0 = actx.currentTime + .05;
-  $$('.stp[data-s]', el).forEach(e => { if (e.tagName === 'circle') playNote(midiHz(60 + k.semi + (+e.dataset.s)), t0 + parseFloat(e.style.animationDelay), .45); });
+  offs.forEach((o, i) => playNote(midiHz(60 + k.semi + o), t0 + i * .13, .7));
+  offs.forEach(o => playNote(midiHz(60 + k.semi + o), t0 + offs.length * .13 + .1, 1.1));
+  return offs.length * 130 + 100 + 700;
+}
+// 1) l'accord entier, 2) le découpage : un petit son par pas ; chaque note de l'accord reste allumée quand son rond arrive, 3) l'accord entier
+async function demo6(el, k) {
+  const tok = ++demoTok, alive = () => tok === demoTok && document.body.contains(el);
+  const offs = $$('circle[data-c]', el).map(e => +e.dataset.s);
+  el.classList.add('wait');
+  if (!offs.length || !(await audio6())) { el.classList.remove('wait'); return; }
+  await sleep(await playOffs6(k, offs)); if (!alive()) return;
+  el.classList.remove('wait');
+  const dots = $$('circle.stp', el), end = Math.max(...dots.map(e => parseFloat(e.style.animationDelay))) + .6, t0 = actx.currentTime + .05;
+  dots.forEach(e => {
+    const f = midiHz(60 + k.semi + (+e.dataset.s)), at = parseFloat(e.style.animationDelay);
+    if (e.dataset.c) playNote(f, t0 + at, end - at + .4, .8); else playNote(f, t0 + at, .3, .45);
+  });
+  await sleep(end * 1000 + 700); if (!alive()) return;
+  playOffs6(k, offs);
 }
 
 /* ================= Leçons (5) ================= */
@@ -144,7 +164,7 @@ function lesson6(i) {   // une leçon plein écran ; renvoie 'next' ou 'quit'
       <div class="c6bar"><button class="ico" id="c6x" aria-label="Fermer">${ICON.close}</button><div class="c6prog">${bars}</div></div>
       <div class="c6body">
         <div class="c6t"><div class="kk">${L.kick}</div><h2${L.title(k).length > 8 ? ' class="s30"' : ''}>${acc(sym(L.title(k)))}</h2><p>${acc(sym(L.sub))}</p></div>
-        <div class="c6fig" id="c6fig">${L.fig(k, 'sun')}</div>
+        <div class="c6fig" id="c6fig">${L.fig(k, 'sun', false)}</div>
         ${L.listen ? `<div class="c6two">${L.listen.map((b, j) => `<button class="card c6c" data-lis="${j}">${b.html()}</button>`).join('')}</div>` : ''}
         ${L.dt ? `<div class="c6two"><button class="card c6c sel" id="d-0"><span class="nm">Doux</span></button><button class="card c6c" id="d-1"><span class="nm">Tendu</span></button></div>` : ''}
         ${L.res ? `<div class="c6two"><button class="card c6c sel" id="r-0"><span class="nm">F7</span></button><button class="card c6c" id="r-1"><span class="nm">${acc('B♭M')}</span></button></div>` : ''}
@@ -156,22 +176,22 @@ function lesson6(i) {   // une leçon plein écran ; renvoie 'next' ou 'quit'
     if (L.dt) [0, 1].forEach(j => {
       $('#d-' + j).onclick = () => {
         $('#d-0').classList.toggle('sel', j === 0); $('#d-1').classList.toggle('sel', j === 1);
-        $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1); playChord6(k, 'sun', j === 1 ? 'low' : true);
+        $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1); demo6($('#c6fig'), k);
       };
     });
     if (L.res) [0, 1].forEach(j => {
       $('#r-' + j).onclick = () => {
         $('#r-0').classList.toggle('sel', j === 0); $('#r-1').classList.toggle('sel', j === 1);
-        $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1); playChord6(k, 'sun', 'low');
-        if (j === 1) setTimeout(() => playChord6(KB.Bb, 'sun'), 2300);
+        $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1);
+        if (j === 0) demo6($('#c6fig'), k); else { ++demoTok; playChord6(k, 'sun', 'low'); setTimeout(() => playChord6(KB.Bb, 'sun'), 2300); }
       };
     });
     if (L.listen) $$('[data-lis]').forEach(b => b.onclick = () => L.listen[+b.dataset.lis].snd(k));
-    if (L.fig(k, 'sun').includes('stp') && !L.pick && !L.dt && !L.res) playSteps6($('#c6fig'), k);
+    if ($('#c6fig').innerHTML.includes('stp')) demo6($('#c6fig'), k);
     if (L.pick) ['sun', 'moon'].forEach(m => {
       $('#p-' + m).onclick = () => {
         $('#p-sun').classList.toggle('sel', m === 'sun'); $('#p-moon').classList.toggle('sel', m === 'moon');
-        $('#c6fig').innerHTML = L.fig(k, m); playChord6(k, m);
+        $('#c6fig').innerHTML = L.fig(k, m); demo6($('#c6fig'), k);
       };
     });
   });
