@@ -255,3 +255,13 @@ button.card:active{transform:scale(.985)}
 .c6c .nm{font-weight:700}
 .c6play{width:96px;height:96px;border-radius:48px;border:0;background:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow)}
 .c6play:active{transform:scale(.97)}
+
+/* ---------- Chapitre 6 : pas animés, ♭ ♯ plus petits, écoute, construction ---------- */
+.c6s .stp{animation:stp .3s both}
+@keyframes stp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.c6s circle.stp,.c6s text.stp{transform-box:fill-box;transform-origin:center}
+.fl{font-size:.6em;font-weight:500;display:inline-block;margin-left:1px;vertical-align:.18em}
+.lrow{display:flex;align-items:center;justify-content:center;gap:4px}
+.card.c6c.okc{background:var(--ink);color:#FAFAF7;font-size:22px}
+.card.c6c.okc.good{background:#CDEBD3;color:var(--ink)}
+.card.c6c.okc.bad{background:#F7D0D0;color:var(--ink)}
