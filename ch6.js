@@ -7,6 +7,8 @@ const LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 // d = rang diatonique de la tonique (C4 = 0), sig = armure (−1 : B♭, +1 : F♯), semi = demi-tons au-dessus de C
 const KEYS6 = [{ t: 'F', d: 3, sig: -1, semi: 5 }, { t: 'C', d: 0, sig: 0, semi: 0 }, { t: 'G', d: 4, sig: 1, semi: 7 }];
 const nm6 = (k, d) => { const L = LET[((d % 7) + 7) % 7]; return L + (k.sig < 0 && L === 'B' ? '♭' : k.sig > 0 && L === 'F' ? '♯' : ''); };
+const nat = (x, y) => `<g class="gl"><path d="M${x - 3} ${y - 11}V${y + 5}M${x + 3} ${y - 5}V${y + 11}" stroke-width="1.4"/><path d="M${x - 3} ${y - 3}L${x + 3} ${y - 5}M${x - 3} ${y + 5}L${x + 3} ${y + 3}" stroke-width="2.4" stroke-linecap="butt"/></g>`;
+const lowName = k => k.sig > 0 ? nm6(k, k.d + 6).replace('♯', '') : nm6(k, k.d + 6) + '♭';
 const acc = t => String(t).replace(/[♭♯]/g, m => `<span class="fl">${m}</span>`);   // ♭ ♯ écrits plus petits
 const WHOLE = [0, 2, 4, 5, 7, 9, 11, 12];   // demi-tons au-dessus de la tonique, degré par degré
 const X6 = n => 138 + 24 * (n - 1);              // abscisse du degré n (24 px par degré)
@@ -29,7 +31,7 @@ const picHtml = (role, s = 44) => (role === 'sun' || role === 'moon')
 
 /* ================= Figure : portée + notes + pictos + points + degrés ================= */
 function fig6(o) {
-  const k = o.k, third = o.third || 'sun', degs = o.degs || [1];
+  const k = o.k, third = o.third || 'sun', degs = o.degs || [1], low = !!o.low;   // low : la 7e un demi-pas plus bas (F7)
   const col = n => n === 1 ? C6.house : n === 3 ? C6[third] : n === 5 ? C6.mount : C6.cloud;
   const role = n => n === 1 ? 'house' : n === 3 ? third : n === 5 ? 'mount' : 'cloud';
   const showPic = o.pictos !== false && !o.white, rows = o.dots || o.labels;
@@ -43,12 +45,13 @@ function fig6(o) {
     const d = k.d + n - 1, y = Y6(d);
     let r = d <= 0 ? `<path stroke="#CFCEC7" stroke-width="1.2" d="M${x - 17} ${y}H${x + 17}"/>` : '';
     if (n === 3 && third === 'moon') r += flat(x - 19, y + 1);
+    if (n === 7 && low) r += k.sig > 0 ? nat(x - 19, y) : flat(x - 19, y + 1);
     return r + `<ellipse cx="${x}" cy="${y}" rx="10.5" ry="7.6" fill="${o.white ? '#fff' : col(n)}"${outline ? ` stroke="${INK6}" stroke-width="2.6"` : o.white ? ' stroke="#B9B9B2" stroke-width="1.4"' : ' stroke="none"'}/>`;
   };
   const out = o.outline;     // seule la note entourée (la tonique / la fondamentale, ou la note demandée) a un contour noir
   if (o.stacked) { degs.forEach(n => { s += note(n, 100, n === out); }); s += `<path stroke="#CFCEC7" stroke-width="1.6" stroke-dasharray="2 5" d="M120 30V122"/>`; }
   if (o.ghost) s += `<ellipse cx="${X6(8)}" cy="${Y6(k.d + 7)}" rx="10.5" ry="7.6" fill="#fff" stroke="#B9B9B2" stroke-width="1.4" stroke-dasharray="3 3"/>`;
-  const nx = n => n === 3 && third === 'moon' ? X6(2.5) : X6(n);   // la tierce ☾ tombe sur le demi-pas
+  const nx = n => n === 3 && third === 'moon' ? X6(2.5) : n === 7 && low ? X6(6.5) : X6(n);   // la tierce ☾ tombe sur le demi-pas
   degs.forEach(n => { s += note(n, nx(n), n === out); });
   if (o.tonic) {
     s += `<text x="${X6(1)}" y="168" text-anchor="middle" class="t1">${nm6(k, k.d)}</text><text x="${X6(1)}" y="188" text-anchor="middle" class="t2">1er degré</text>`;
@@ -59,7 +62,7 @@ function fig6(o) {
   }
   if (o.dots || o.labels) {
     const up = Math.max(...degs), mark = {}; let idx = 0;
-    degs.forEach(n => { mark[n === 3 && third === 'moon' ? 2.5 : n] = col(n); });
+    degs.forEach(n => { mark[n === 3 && third === 'moon' ? 2.5 : n === 7 && low ? 6.5 : n] = col(n); });
     const st = i => `class="stp" data-s="${i}" style="animation-delay:${(idx++ * .32).toFixed(2)}s"`;
     for (let d = 1; d <= up; d++) {
       const sm = WHOLE[d - 1];
@@ -85,7 +88,7 @@ async function seq6(k, offs, gap = .7, dur = 1.1) {
 }
 async function playChord6(k, mode, seventh) {   // arpège puis accord : fondamentale, tierce, quinte (+ 7e)
   if (!(await audio6())) return;
-  const offs = [0, mode === 'moon' ? 3 : 4, 7].concat(seventh ? [11] : []), t0 = actx.currentTime + .05;
+  const offs = [0, mode === 'moon' ? 3 : 4, 7].concat(seventh === 'low' ? [10] : seventh ? [11] : []), t0 = actx.currentTime + .05;
   offs.forEach((o, i) => playNote(midiHz(60 + k.semi + o), t0 + i * .3, 1.0));
   offs.forEach(o => playNote(midiHz(60 + k.semi + o), t0 + offs.length * .3 + .25, 1.8));
 }
@@ -113,7 +116,12 @@ const LES6 = [
   { k: 'Avec le nuage', title: () => 'Avec ou sans nuage ?', kick: 'Écoute', sub: 'La 7e ajoute une couleur.<br>Écoute les deux.', tl: 'Avec le nuage', ts: 'écoute', icon: 'cloud',
     fig: k => fig6({ k, degs: [1, 3, 5, 7], stacked: true, outline: 1, h: 190 }),
     listen: [{ html: () => rowHtml(['house', 'sun', 'mount']), snd: k => playChord6(k, 'sun', false) }, { html: () => rowHtml(['house', 'sun', 'mount', 'cloud']), snd: k => playChord6(k, 'sun', true) }] },
+  { k: 'Doux ou tendu', title: () => 'Doux ou tendu', kick: 'Un demi-pas de plus', sub: 'Le nuage peut descendre d’un demi-pas.<br>Écoute les deux.', tl: 'Doux ou tendu', ts: 'nuage', icon: 'cloud', dt: true, key: 0,
+    fig: (k, t, low) => fig6({ k, degs: [1, 3, 5, 7], stacked: true, outline: 1, dots: 1, labels: 1, low }) },
+  { k: 'Dans G', title: () => 'Dans G', kick: 'Le ♯ de la clé', sub: 'Le nuage doux est F♯.<br>C’est le ♯ de la clé.', tl: 'Dans G', ts: 'armure', icon: 'cloud', dt: true, key: 2,
+    fig: (k, t, low) => fig6({ k, degs: [1, 3, 5, 7], stacked: true, outline: 1, dots: 1, labels: 1, low }) },
 ];
+const DOWN = `<svg class="dn" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="${INK6}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ARROW = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="${INK6}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const pairHtml = (a, b) => `<span class="lrow">${picHtml(a, 34)}${ARROW}${picHtml(b, 34)}</span>`;
 const rowHtml = r => `<span class="lrow">${r.map(x => picHtml(x, r.length > 3 ? 28 : 32)).join('')}</span>`;
@@ -121,21 +129,28 @@ const lessonIcon = n => n === 'play' ? `<svg class="ic" viewBox="0 0 24 24" aria
 
 function lesson6(i) {   // une leçon plein écran ; renvoie 'next' ou 'quit'
   return new Promise(res => {
-    const L = LES6[i], k = KEYS6[0];
+    const L = LES6[i], k = KEYS6[L.key || 0];
     const bars = LES6.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
     openSheet(`<div class="c6l">
       <div class="c6bar"><button class="ico" id="c6x" aria-label="Fermer">${ICON.close}</button><div class="c6prog">${bars}</div></div>
       <div class="c6body">
-        <div class="c6t"><div class="kk">${L.kick}</div><h2${L.title(k).length > 8 ? ' class="s30"' : ''}>${sym(L.title(k))}</h2><p>${sym(L.sub)}</p></div>
+        <div class="c6t"><div class="kk">${L.kick}</div><h2${L.title(k).length > 8 ? ' class="s30"' : ''}>${acc(sym(L.title(k)))}</h2><p>${acc(sym(L.sub))}</p></div>
         <div class="c6fig" id="c6fig">${L.fig(k, 'sun')}</div>
         ${L.listen ? `<div class="c6two">${L.listen.map((b, j) => `<button class="card c6c" data-lis="${j}">${b.html()}</button>`).join('')}</div>` : ''}
+        ${L.dt ? `<div class="c6two"><button class="card c6c sel" id="d-0"><span class="nm">Doux</span></button><button class="card c6c" id="d-1"><span class="nm">Tendu</span></button></div>` : ''}
         ${L.pick ? `<div class="c6two"><button class="card c6c sel" id="p-sun">${picHtml('sun', 40)}</button><button class="card c6c" id="p-moon">${picHtml('moon', 40)}</button></div>` : ''}
       </div>
       <button class="primary" id="c6n">${i === LES6.length - 1 ? 'OK' : 'Suivant'}</button></div>`, true);
     $('#c6x').onclick = () => { closeSheet(); res('quit'); };
     $('#c6n').onclick = () => { closeSheet(); res('next'); };
+    if (L.dt) [0, 1].forEach(j => {
+      $('#d-' + j).onclick = () => {
+        $('#d-0').classList.toggle('sel', j === 0); $('#d-1').classList.toggle('sel', j === 1);
+        $('#c6fig').innerHTML = L.fig(k, 'sun', j === 1); playChord6(k, 'sun', j === 1 ? 'low' : true);
+      };
+    });
     if (L.listen) $$('[data-lis]').forEach(b => b.onclick = () => L.listen[+b.dataset.lis].snd(k));
-    if (L.fig(k, 'sun').includes('stp') && !L.pick) playSteps6($('#c6fig'), k);
+    if (L.fig(k, 'sun').includes('stp') && !L.pick && !L.dt) playSteps6($('#c6fig'), k);
     if (L.pick) ['sun', 'moon'].forEach(m => {
       $('#p-' + m).onclick = () => {
         $('#p-sun').classList.toggle('sel', m === 'sun'); $('#p-moon').classList.toggle('sel', m === 'moon');
@@ -153,6 +168,7 @@ const G6 = {
   picto: { titre: 'Les pictos', fin: 'Tu lis les accords d’un coup d’œil !' },
   dir: { titre: 'Monte ou descend', fin: 'Tu entends où l’on va !' },
   cloud: { titre: 'Le nuage', fin: 'Tu entends la 7e !' },
+  tense: { titre: 'Doux ou tendu', fin: 'Tu entends la différence !' },
   build: { titre: 'Construis l’accord', fin: 'Tu sais construire un accord !' },
 };
 const PLAYBTN = `<button class="c6play" id="c6play" aria-label="Écouter"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#FAFAF7"/></svg></button>`;
@@ -183,12 +199,18 @@ function q6(g) {
       opts: [1, 2].map(i => ({ html: `<span class="nm">${i}</span>`, right: (i === 1) === first })),
       err: `Le nuage est dans le ${first ? 1 : 2}.` };
   }
+  if (g === 'tense') {
+    const low = Math.random() < .5;
+    return { g, k, q: 'Écoute.<br>Doux ou tendu ?', prompt: PLAYBTN, big: true, snd: () => playChord6(k, 'sun', low ? 'low' : true),
+      opts: [{ html: '<span class="nm">Doux</span>', right: !low }, { html: '<span class="nm">Tendu</span>', right: low }],
+      err: low ? `Le nuage est un demi-pas plus bas (${lowName(k)}) : tendu.` : `Le nuage est collé à la maison (${nm6(k, k.d + 6)}) : doux.` };
+  }
   if (g === 'build') {
-    const third = pick(['sun', 'moon']), seventh = third === 'sun' && Math.random() < .5;
-    const name = nm6(k, k.d) + (third === 'sun' ? 'M' : 'm') + (seventh ? '7' : '');
-    const want = ['house', third, 'mount'].concat(seventh ? ['cloud'] : []);
-    return { g, k, third, want, build: true, q: `Construis<br>${acc(name)}`,
-      err: `${acc(name)} : ${want.map(r => ({ house: 'maison', sun: '☀', moon: '☾', mount: 'montagne', cloud: 'nuage' })[r]).join(', ')}.` };
+    const third = pick(['sun', 'moon']), cl = third === 'sun' ? pick([0, 1, 2]) : 0;   // cl : 0 sans nuage, 1 nuage doux (M7), 2 nuage tendu (7)
+    const name = nm6(k, k.d) + (third === 'moon' ? 'm' : cl === 2 ? '' : 'M') + (cl ? '7' : '');
+    const want = ['house', third, 'mount'].concat(cl ? ['cloud'] : []);
+    return { g, k, third, want, cl, build: true, q: `Construis<br>${acc(name)}`,
+      err: `${acc(name)} : ${want.map(r => ({ house: 'maison', sun: '☀', moon: '☾', mount: 'montagne', cloud: cl === 2 ? 'nuage plus bas' : 'nuage' })[r]).join(', ')}.` };
   }
   const n = pick([1, 3, 5, 7]), roles = { 1: 'house', 3: 'sun', 5: 'mount', 7: 'cloud' }, names = { 1: 'la maison', 3: 'la tierce', 5: 'la montagne', 7: 'la 7e' };
   return { g, k, q: 'Quelle est la note<br>entourée ?', prompt: fig6({ k, degs: [1, 3, 5, 7], white: true, outline: n }),
@@ -217,25 +239,32 @@ async function ask6(q) {
 async function askBuild6(q) {   // jeu final : on pose les pictos de l'accord demandé
   $('#gname').textContent = G6.build.titre;
   const st = $('#stage'); st.innerHTML = ''; st.className = ''; setMsg('');
-  const roles = ['house', 'sun', 'moon', 'mount', 'cloud'], sel = new Set();
+  const roles = ['house', 'sun', 'moon', 'mount', 'cloud'], sel = new Set(); let cs = 0;   // cs : nuage absent / doux / plus bas
   const wrap = h(`<div class="q c6q"><div class="c6p"><div class="c6qt">${q.q}</div><div class="c6pr" id="c6b"></div></div><div class="grid2 c6g"></div></div>`);
   const box = $('.c6g', wrap), draw = () => {
     const third = sel.has('moon') ? 'moon' : 'sun', deg = { house: 1, sun: 3, moon: 3, mount: 5, cloud: 7 };
-    $('#c6b').innerHTML = fig6({ k: q.k, third, degs: [...sel].map(r => deg[r]).sort((a, b) => a - b), stacked: true, pictos: false, h: 126 });
+    $('#c6b').innerHTML = fig6({ k: q.k, third, degs: [...sel].map(r => deg[r]).sort((a, b) => a - b), stacked: true, pictos: false, h: 126, low: cs === 2 });
   };
   const O = roles.map(r => { const e = h(`<button class="card c6c">${picHtml(r, 46)}</button>`); e.dataset.r = r; box.append(e); return e; });
   const ok = h(`<button class="card c6c okc">OK</button>`); box.append(ok);
   st.append(wrap); draw();
   O.forEach(e => e.onclick = () => {
     const r = e.dataset.r;
+    if (r === 'cloud') {
+      cs = (cs + 1) % 3; if (cs) sel.add('cloud'); else sel.delete('cloud');
+      e.innerHTML = picHtml('cloud', 46) + (cs === 2 ? DOWN : '');
+      O.forEach(x => x.classList.toggle('sel', sel.has(x.dataset.r))); draw();
+      if (cs) seq6(q.k, [cs === 2 ? 10 : 11], .1, .6);
+      return;
+    }
     if (sel.has(r)) sel.delete(r); else { sel.add(r); if (r === 'sun') sel.delete('moon'); if (r === 'moon') sel.delete('sun'); }
     O.forEach(x => x.classList.toggle('sel', sel.has(x.dataset.r))); draw();
     seq6(q.k, [{ house: 0, sun: 4, moon: 3, mount: 7, cloud: 11 }[r]], .1, .6);
   });
   await tapAny([ok]);
   wrap.classList.add('lock');
-  const good = sel.size === q.want.length && q.want.every(r => sel.has(r));
-  if (good) { ok.classList.add('good'); playChord6(q.k, q.third, q.want.includes('cloud')); chime(); st.classList.add('flash'); await sleep(1200); return { ok: true }; }
+  const good = sel.size === q.want.length && q.want.every(r => sel.has(r)) && cs === q.cl;
+  if (good) { ok.classList.add('good'); playChord6(q.k, q.third, q.cl === 2 ? 'low' : q.cl === 1); chime(); st.classList.add('flash'); await sleep(1200); return { ok: true }; }
   ok.classList.add('bad'); setMsg(acc(sym(q.err)), 'err'); await skippable(3500);
   return { ok: false };
 }
@@ -245,7 +274,8 @@ const PAL6 = [
   { lessons: [0, 1, 2, 3], games: ['peak', 'dir'], n: 6, nom: 'Montagne' },
   { lessons: [4], games: ['listen'], n: 4, nom: 'Écoute' },
   { lessons: [5, 6], games: ['picto', 'cloud'], n: 6, nom: 'Pictos' },
-  { lessons: [], games: ['peak', 'dir', 'listen', 'picto', 'cloud'], n: 8, nom: 'Mélange', fin: 'Tu lis et tu entends tout !' },
+  { lessons: [7, 8], games: ['tense'], n: 6, nom: 'Tendu' },
+  { lessons: [], games: ['peak', 'dir', 'listen', 'picto', 'cloud', 'tense'], n: 10, nom: 'Mélange', fin: 'Tu lis et tu entends tout !' },
   { lessons: [], games: ['build'], n: 4, nom: 'Construis', fin: 'Tu sais construire un accord !' },
 ];
 const KEY6 = 'jazzette-ch6-v1';
@@ -314,7 +344,7 @@ function renderHome6() {
   const finished = S6.done >= PAL6.length;
   $('#home').innerHTML = `${chSwitch(6)}
     <div class="top"><div><h1>Les accords</h1></div><button class="ico" id="hdbg" aria-label="Menu debug">${ICON.tune}</button></div>
-    <div class="path">${sec('La maison et la montagne', [0, 1, 2, 3], 1)}${sec('Au milieu', [4], 2)}${sec('Tout en haut', [5, 6], 3)}${sec('Tout ensemble', [], 4)}${sec('Construis', [], 5)}</div>
+    <div class="path">${sec('La maison et la montagne', [0, 1, 2, 3], 1)}${sec('Au milieu', [4], 2)}${sec('Tout en haut', [5, 6], 3)}${sec('Doux ou tendu', [7, 8], 4)}${sec('Tout ensemble', [], 5)}${sec('Construis', [], 6)}</div>
     <div class="cta"><button class="primary" id="go">${finished ? 'Récompense' : 'Palier ' + next}${ICON.arrow}</button></div>`;
   $('#hdbg').onclick = openDebug6;
   $('#go').onclick = () => finished ? showEnd6() : playPalier6(next);
@@ -333,7 +363,7 @@ function showEnd6() {
 
 function openDebug6() {
   openSheet(`<h3>Debug · chapitre 6</h3><p class="sm">Sauter à un palier (progression : ${S6.done}/${PAL6.length})</p>
-    <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">${PAL6.map((_, i) => `<button class="dbtn" data-go="${i + 1}">${i + 1}</button>`).join('')}</div>
+    <div class="dgrid" style="grid-template-columns:repeat(6,1fr)">${PAL6.map((_, i) => `<button class="dbtn" data-go="${i + 1}">${i + 1}</button>`).join('')}</div>
     <div class="drow"><button class="dbtn" id="dSnd">Son : ${S.sound ? 'oui' : 'non'}</button><button class="dbtn" id="dUnl">Tout débloquer</button></div>
     <div class="drow"><button class="dbtn" id="dEnd">Fin du chapitre</button><button class="dbtn danger" id="dReset">Remettre à zéro</button></div>
     <button class="dbtn wide" id="dClose">Fermer</button>`);
